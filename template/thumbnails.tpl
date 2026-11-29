@@ -44,7 +44,7 @@
                 </div>
             {/if}
 {else}
-                <a href="{$thumbnail.URL}" class="ellipsis{if !empty($thumbnail.icon_ts)} recent{/if}">{$thumbnail.NAME}</a>
+                <a href="{$thumbnail.URL}" class="ellipsis marquee-title{if !empty($thumbnail.icon_ts)} recent{/if}"><span class="marquee-text">{$thumbnail.NAME}</span></a>
 {/if}
 {if !empty($thumbnail.icon_ts)}
                 <img title="{$thumbnail.icon_ts.TITLE}" src="{$ROOT_URL}{$themeconf.icon_dir}/recent.png" alt="(!)">

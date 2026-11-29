@@ -24,8 +24,8 @@
           <img class="{if $bd_view == 'list'}card-img-left{else}card-img-top{/if} thumb-img" {if $derivative->is_cached()}src="{$derivative->get_url()}"{else}src="{$ROOT_URL}themes/bootstrap_darkroom/img/transparent.png" data-src="{$derivative->get_url()}"{/if} alt="{$cat.TN_ALT}" title="{$cat.NAME|@replace:'"':' '|@strip_tags:false} - {'display this album'|@translate}">
         </a>
         <div class="card-body">
-          <h5 class="card-title ellipsis {if !empty($cat.icon_ts)} recent{/if}">
-          <a href="{$cat.URL}">{$cat.NAME}</a>
+          <h5 class="card-title ellipsis marquee-title {if !empty($cat.icon_ts)} recent{/if}">
+          <a href="{$cat.URL}" class="marquee-text">{$cat.NAME}</a>
           {if !empty($cat.icon_ts)}
             <img title="{$cat.icon_ts.TITLE}" src="{$ROOT_URL}{$themeconf.icon_dir}/recent{if $cat.icon_ts.IS_CHILD_DATE}_by_child{/if}.png" alt="(!)">
           {/if}
