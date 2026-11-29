@@ -166,6 +166,8 @@ if ($bd_cm_css !== null && $bd_cm_css !== '') {
 // shell partial is assigned only when the editor's config is: without them, the
 // notice stays a plain textarea (bd-admin.js finds no jm.richEditor).
 bd_admin_require('jm-rich-editor.php', $bd_root . '/include');
+// @jm-rich-editor-regime commun — the theme stores and renders the notice itself, sanitized
+// by jm_html_sanitize() with the mail policy (include/about.php).
 if (function_exists('jm_rich_editor_assign') && is_file($bd_tpl . 'jm-rich-editor-modal.tpl')) {
   jm_rich_editor_assign($template);
   $template->assign(array(
