@@ -383,7 +383,7 @@
       <div class="bd-notice-view{if $BD_ABOUT_NOTICE_HTML == ''} is-empty{/if}" id="bd-about-notice-view" role="button" tabindex="0"
         data-action="about-notice-edit" data-bd-empty="{'bd_about_notice_empty'|@translate|escape:'html'}"
         aria-label="{'bd_label_about_notice'|@translate|escape:'html'}" hidden>{if $BD_ABOUT_NOTICE_HTML != ''}{$BD_ABOUT_NOTICE_HTML}{else}{'bd_about_notice_empty'|@translate|escape:'html'}{/if}</div>
-      <div class="bd-notice-actions" hidden><button type="button" class="jm-btn" data-action="about-notice-edit">{'bd_about_notice_edit'|@translate}</button></div>
+      <div class="bd-notice-actions" hidden><button type="button" class="jm-btn jm-btn--icon-pencil" data-action="about-notice-edit">{'bd_about_notice_edit'|@translate}</button></div>
       <textarea class="jm-input jm-input--wide" id="bd-f-about_notice" name="about_notice" rows="8">{$theme_config->about_notice|escape:'html'}</textarea>
     </div>
     {* Opens the public page as saved, in a new tab. A plain link, not a form
@@ -395,7 +395,7 @@
         </span>
         <span class="jm-field-desc">{'bd_desc_about_preview'|@translate|escape}</span>
       </div>
-      <div class="jm-field-controls"><a class="jm-btn" href="{$BD_ABOUT_URL|escape:'html'}" target="_blank" rel="noopener">{'bd_about_preview'|@translate} &#8599;&#65038;</a></div>
+      <div class="jm-field-controls"><a class="jm-btn jm-btn--icon-external" href="{$BD_ABOUT_URL|escape:'html'}" target="_blank" rel="noopener">{'bd_about_preview'|@translate}</a></div>
     </div>
     {if isset($JM_RICH_EDITOR_PARTIAL)}{include file=$JM_RICH_EDITOR_PARTIAL}{/if}
   </div>

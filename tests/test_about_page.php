@@ -186,7 +186,7 @@ bd_assert(strpos($tpl, '$about_msgs') !== false, 'about.tpl: the plugin slot is 
 bd_assert(preg_match('/\{\$(item|group)\.(name|title|author|license|url)\}/', $tpl) === 0, 'about.tpl: every credit value is escaped');
 
 $body = file_get_contents($root . '/admin/template/bd-body.tpl');
-bd_assert(preg_match('/<a class="jm-btn" href="\{\$BD_ABOUT_URL\|escape:\'html\'\}" target="_blank" rel="noopener">/', $body) === 1,
+bd_assert(preg_match('/<a class="jm-btn jm-btn--icon-external" href="\{\$BD_ABOUT_URL\|escape:\'html\'\}" target="_blank" rel="noopener">/', $body) === 1,
   'admin: the preview button opens the public page in a new tab');
 bd_assert(strpos(file_get_contents($root . '/admin/admin.inc.php'), "'BD_ABOUT_URL'         => get_root_url() . 'about.php'") !== false,
   'admin: the preview URL is the public about.php');
