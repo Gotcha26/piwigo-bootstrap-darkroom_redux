@@ -251,14 +251,13 @@ if (function_exists('jm_credits_boot')) {
 // tab's exclusive group, like the other Appearance sections. jm_maintenance_prepare()
 // loads the labels the export brick reads, so it runs first; the export messages of
 // the shared script come from jm-export-import.lang.php (bd_admin_expimp_js_strings()).
-// Reset without a form POST: the 'bd-admin-page' confirmation variant (bd-admin.js)
-// calls settingsReset on this admin page, like the save.
+// Reset without a form POST: the shared jm.confirmReset calls settingsReset (ws_prefix)
+// on this admin page, like the save (wsUrl passed by bd-admin.js).
 bd_admin_require('jm-maintenance.php', $bd_root . '/include');
 if (function_exists('jm_maintenance_prepare') && function_exists('jm_export_import_brick_assign')) {
   jm_maintenance_prepare($template, array(
     array('partial' => $bd_tpl . 'jm-brick-export-import.tpl', 'group' => 'maintenance'),
-    array('brick' => 'reset', 'group' => 'maintenance', 'form_id' => 'bd-settings-form',
-      'confirm_variant' => 'bd-admin-page'),
+    array('brick' => 'reset', 'group' => 'maintenance', 'ws_prefix' => 'bootstrap_darkroom'),
     array('brick' => 'accordion-mode', 'group' => 'advanced'),
   ), array('tpl_dir' => $bd_tpl, 'accordion_group' => 'bd-appearance'));
   jm_export_import_brick_assign($template, array(

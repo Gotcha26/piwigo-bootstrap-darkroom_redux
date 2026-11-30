@@ -227,15 +227,14 @@ bd_assert($bd_reserve !== false && $bd_reserve > $bd_gate && $bd_reserve < $bd_d
 // --- Client side: the reset goes through the admin page, never a form POST ---
 $js_all = file_get_contents($root . '/admin/assets/js/bd-admin.js');
 $js_code = preg_replace('#/\*.*?\*/#s', '', $js_all);
-bd_assert(strpos($js_code, "jm.registerResetConfirmVariant('bd-admin-page', resetViaAdminPage)") !== false
-  && strpos($js_code, "jm.confirmReset(button)") !== false,
-  'bd-admin.js registers the bd-admin-page variant, then binds jm.confirmReset');
-bd_assert(preg_match("/jm\\.ws\\('bootstrap_darkroom\\.settingsReset',[^\\n]*wsUrl:\\s*A\\.saveUrl/", $js_code) === 1,
-  'bd-admin.js posts settingsReset to the admin page (wsUrl: A.saveUrl)');
+bd_assert(strpos($js_code, "jm.confirmReset(button, resetOptions())") !== false
+  && strpos($js_code, 'registerResetConfirmVariant') === false,
+  'bd-admin.js binds the shared jm.confirmReset with its outcomes, no registered variant (piwigo_local#1705)');
+bd_assert(preg_match("/function resetOptions\\(\\)[\\s\\S]*?wsUrl:\\s*A\\.saveUrl/", $js_code) === 1,
+  'bd-admin.js has the shared reset post to the admin page (wsUrl: A.saveUrl)');
 $admin_src = file_get_contents($root . '/admin/admin.inc.php');
-bd_assert(preg_match("/'brick' => 'reset'.*'form_id' => 'bd-settings-form'.*'confirm_variant' => 'bd-admin-page'/s", $admin_src) === 1
-  && strpos(file_get_contents($root . '/admin/template/bd-body.tpl'), '<form id="bd-settings-form"') !== false,
-  'admin.inc.php declares the reset brick on the real form id, with the bd-admin-page variant');
+bd_assert(preg_match("/'brick' => 'reset', 'group' => 'maintenance', 'ws_prefix' => 'bootstrap_darkroom'\\)/", $admin_src) === 1,
+  'admin.inc.php declares the reset brick with ws_prefix bootstrap_darkroom (bootstrap_darkroom.settingsReset)');
 
 // --- Client side: the alert posts to the admin page, with the save's token ---
 $js = file_get_contents($root . '/admin/assets/js/bd-admin.js');

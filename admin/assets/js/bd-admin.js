@@ -8,7 +8,7 @@
  * jm.createDirtyTracker, jm.createFormSave, jm.formSaveButtonState, jm.ws,
  * jm.createDataActionRouter, jm.createCodeEditor, jm.createAccordionModeControl,
  * jm.createUiPref, jm.createSegmentedControl, jm.exportImport, jm.vendorAlert,
- * jm.confirmReset, jm.registerResetConfirmVariant, jm.freeUpdate (confirmation card of
+ * jm.confirmReset, jm.freeUpdate (confirmation card of
  * the Free update channel), jm.stubLicenseError
  * (transitive de jm.createFormSave : codes d'erreur des communs, piwigo_local#1446),
  * jm.richEditor (legal notice of the About page, #75; it depends on jm.modal, cited above).
@@ -246,45 +246,35 @@
     });
   }
 
-  /* "Reset settings" brick of the Maintenance section: 'bd-admin-page' confirmation
-     variant. No form POST (the form has no action, and the admin page answers JSON
-     methods only): after confirmation, settingsReset is posted to the admin page,
-     like the save. The page then reloads, so the form shows the defaults. The
-     handler never submits the form: the save engine is not bound to its submit
-     event, and no __jmResetPending check is needed. */
-  function resetViaAdminPage(e, button) {
-    if (e && e.preventDefault) e.preventDefault();
+  /* "Reset settings" brick of the Maintenance section. The shared jm.confirmReset
+     confirms, then calls bootstrap_darkroom.settingsReset itself (read on the button,
+     piwigo_local#1705). No form POST: the admin page answers JSON methods only, so the
+     method is posted to the admin page, like the save (wsUrl). This theme only supplies
+     its labels and outcomes; the page then reloads, so the form shows the defaults. */
+  function resetOptions() {
     var s = A.strings || {};
-    function run() {
-      jm.ws('bootstrap_darkroom.settingsReset', {}, { getToken: function () { return A.pwgToken; }, wsUrl: A.saveUrl })
-        .then(function () {
-          if (jm.flash) jm.flash(s.resetDone || '', 'success');
-          setTimeout(function () { window.location.reload(); }, 1200);
-        })
-        .catch(function () {
-          if (jm.flash) jm.flash(s.resetError || '', 'error');
-        });
-    }
-    var body = s.resetConfirm || (button && button.getAttribute('data-reset-confirm')) || '';
-    if (jm.modal && typeof jm.modal.confirm === 'function' && s.resetTitle && s.resetCancel) {
-      jm.modal.confirm({
-        title: s.resetTitle,
-        body: body,
-        confirmLabel: (button && button.textContent.replace(/^\s+|\s+$/g, '')) || s.resetTitle,
-        cancelLabel: s.resetCancel,
-        level: 'danger',
-        onConfirm: run
-      });
-    } else if (window.confirm(body)) {
-      run();
-    }
+    var confirm = {};
+    if (s.resetTitle) confirm.title = s.resetTitle;
+    if (s.resetCancel) confirm.cancelLabel = s.resetCancel;
+    if (s.resetConfirm) confirm.body = s.resetConfirm;
+    return {
+      getToken: function () { return A.pwgToken; },
+      wsUrl: A.saveUrl,
+      confirm: confirm,
+      onSuccess: function () {
+        if (jm.flash) jm.flash(s.resetDone || '', 'success');
+        setTimeout(function () { window.location.reload(); }, 1200);
+      },
+      onError: function () {
+        if (jm.flash) jm.flash(s.resetError || '', 'error');
+      }
+    };
   }
 
   function initReset() {
     var button = document.getElementById('jm-maint-reset-btn');
-    if (!button || !jm.confirmReset || !jm.registerResetConfirmVariant || typeof jm.ws !== 'function') return;
-    jm.registerResetConfirmVariant('bd-admin-page', resetViaAdminPage);
-    jm.confirmReset(button);
+    if (!button || !jm.confirmReset) return;
+    jm.confirmReset(button, resetOptions());
   }
 
   /* "Third-party asset bundle not installed" alert, rendered by the shared shell.
