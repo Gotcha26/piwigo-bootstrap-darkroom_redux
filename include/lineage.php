@@ -138,7 +138,7 @@ class Lineage {
 
   /**
    * Verdict plus the files version, or null when nothing needs deciding. The
-   * steady state (stamp == files version) costs a conf lookup and a 2 KB read, no SQL.
+   * steady state (stamp == files version) costs one config row (jm_conf_get) and a 2 KB read; the themes table is not queried.
    */
   private static function diagnose($themeconf) {
     global $conf;
@@ -147,7 +147,13 @@ class Lineage {
     if ($fs === '') {
       return null;
     }
-    $stamp = isset($conf[self::CONF_PARAM]) ? json_decode($conf[self::CONF_PARAM], true) : null;
+    // Nothing can be remembered without the accessors (a clone without a build): deciding would
+    // purge again on every page, since the stamp that stops the retries could never be written.
+    if (!self::loadConfAccessors()) {
+      return null;
+    }
+    $raw = jm_conf_get(self::CONF_PARAM);
+    $stamp = is_string($raw) ? json_decode($raw, true) : null;
     if (is_array($stamp) && isset($stamp['version']) && $stamp['version'] === $fs) {
       return null;
     }
@@ -161,12 +167,40 @@ class Lineage {
     return $verdict;
   }
 
+  /**
+   * The stamp is a state flag (STATE-FLAGS, THEME-LINEAGE): a JSON string written by
+   * jm_conf_set(), which escapes it itself, and read back by jm_conf_get(). Never
+   * conf_update_param() of a string, escaped by hand or not.
+   */
   private static function writeStamp($version, $origin) {
-    conf_update_param(self::CONF_PARAM, addslashes(json_encode(array(
+    if (!self::loadConfAccessors()) {
+      return;
+    }
+    jm_conf_set(self::CONF_PARAM, json_encode(array(
       'version' => $version,
       'origin'  => $origin,
       'at'      => date('c'),
-    ))));
+    )));
+  }
+
+  /**
+   * Loads jm-conf.php, injected next to this file, by election. This code runs on public
+   * pages and in the core's activate(), where nothing has loaded jm-boot.php yet: it is
+   * loaded here first, the one common a theme may require directly (it carries the election).
+   *
+   * @return bool True when jm_conf_get() and jm_conf_set() are available.
+   */
+  private static function loadConfAccessors() {
+    if (!function_exists('jm_conf_get') || !function_exists('jm_conf_set')) {
+      $boot = __DIR__ . '/jm-boot.php';
+      if (!function_exists('jm_boot_require_one') && is_readable($boot)) {
+        require_once $boot;
+      }
+      if (function_exists('jm_boot_require_one')) {
+        jm_boot_require_one('jm-conf.php', __DIR__);
+      }
+    }
+    return function_exists('jm_conf_get') && function_exists('jm_conf_set');
   }
 
   /** Version column of this theme's row, or null (read-only, bounded to one row). */
