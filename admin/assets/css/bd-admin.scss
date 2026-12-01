@@ -2,7 +2,8 @@
 // bd-admin.scss: Bootstrap Darkroom delta on top of the shared design system.
 // No `@use 'common'` here: it ships in bd-common.css, loaded BEFORE this file by
 // jm_css_bundle(). No rule on .jm-* classes either: the panel consumes them as is,
-// save for the identity icon modifier below.
+// save for the identity icon modifier below and the one justified override (the
+// initial height of the Custom CSS editor).
 //
 // Identity icon (header and credits modal, PLUGIN-ICON doctrine): crescent moon from
 // the toolkit's piwigo-logo catalogue, slug 'bd' set by admin/descriptor.php. A theme
@@ -15,7 +16,9 @@
   @include jm-plugin-icon-glyph('bd');
 }
 
-#bd-admin {
+// The panel's root wrapper carries the installed folder's name as its id (BD_ID in
+// admin/admin.inc.php, piwigo_local#1834): the theme is installed under themes/bootstrap_darkroom.
+#bootstrap_darkroom {
   // Piwigo's admin theme gives <form> a margin, which narrows the sections inside
   // the form compared to "Help & support", rendered outside it.
   #bd-settings-form {
@@ -40,6 +43,9 @@
   // Custom CSS editor (#21). The wrapper comes from the shared code editor; the
   // chrome follows the --jm-* tokens, so light and dark come for free. Syntax
   // colours are a small dedicated palette, outside the design system.
+  // OVERRIDE LÉGITIME : hauteur initiale de CET éditeur (ASSETS-OVERRIDES règle 6). Le commun
+  // ne fixe qu'un plancher (min-height) et laisse la hauteur à chaque instance, que l'on
+  // redimensionne ensuite à la main (resize: vertical) ; aucun jeton ne la porte.
   #bd-f-custom_css + .jm-code-editor-wrap {
     height: 260px;
   }

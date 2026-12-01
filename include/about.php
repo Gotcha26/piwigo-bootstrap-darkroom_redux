@@ -81,15 +81,24 @@ class About {
   }
 
   /**
-   * Loads the shared HTML sanitizer, injected at build time next to this file.
-   * A copy already loaded by a plugin keeps its functions; this one fills the gaps.
+   * Loads the shared HTML sanitizer, injected at build time next to this file, through
+   * the election of jm_boot_require_one() (the freshest copy among the active extensions
+   * and this one wins). This code also runs on public pages, where nothing has loaded
+   * jm-boot.php yet: it is loaded here first, the one common a theme may require directly
+   * (it carries the election). Absent (a clone without a build), the sanitizer is simply
+   * unavailable and the caller degrades.
    *
    * @return bool True when jm_html_sanitize() and the mail policy are available.
    */
   public static function loadSanitizer() {
-    $file = __DIR__ . '/jm-html-sanitizer.php';
-    if ((!function_exists('jm_html_sanitize') || !function_exists('jm_html_policy_mail')) && is_readable($file)) {
-      require_once $file;
+    if (!function_exists('jm_html_sanitize') || !function_exists('jm_html_policy_mail')) {
+      $boot = __DIR__ . '/jm-boot.php';
+      if (!function_exists('jm_boot_require_one') && is_readable($boot)) {
+        require_once $boot;
+      }
+      if (function_exists('jm_boot_require_one')) {
+        jm_boot_require_one('jm-html-sanitizer.php', __DIR__);
+      }
     }
     return function_exists('jm_html_sanitize') && function_exists('jm_html_policy_mail');
   }

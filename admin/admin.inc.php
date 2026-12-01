@@ -1,21 +1,6 @@
 <?php
 defined('PHPWG_ROOT_PATH') or die('Hacking attempt!');
 
-// --- 0. Access level: any administrator manages the theme (piwigo_local#1433) ---
-// One level for the whole theme, applied before any of its code runs, the save
-// dispatcher included. One exception, on every extension: the "Maintenance &
-// advanced options" section (reset, export, import) is the webmaster's alone, so
-// its methods are reserved right after the gate, still before the dispatcher.
-// No callback adds a level of its own. Deliberately NOT defensive: without this
-// common the page fails instead of opening unguarded.
-require_once dirname(dirname(__FILE__)) . '/include/jm-access.php';
-jm_access_gate('admin');
-jm_access_gate_webmaster(array('ws' => array(
-  'bootstrap_darkroom.settingsReset',
-  'bootstrap_darkroom.configExport',
-  'bootstrap_darkroom.configImport',
-)));
-
 /**
  * Entry point of the theme's admin panel, included by the core's admin/theme.php
  * (which has already built $themes) for any installed theme.
@@ -25,7 +10,7 @@ jm_access_gate_webmaster(array('ws' => array(
  * see admin/save.php for why a theme cannot use ws.php.
  *
  * The commons are injected at build time and absent from a fresh clone. Apart
- * from jm-access.php (step 0), every one of them is loaded defensively, and the
+ * from jm-access.php (step 1), every one of them is loaded defensively, and the
  * page still renders without them.
  */
 
@@ -36,7 +21,14 @@ $bd_root      = dirname($bd_admin_dir);
 $bd_tpl       = $bd_admin_dir . '/template/';
 $bd_url       = get_root_url() . 'themes/bootstrap_darkroom/';
 
-// --- 1. Defensive boot of the commons ---
+// Folder name of the installed theme: the id of the panel's root wrapper (the panel
+// stylesheet and script hang on it). Never a literal copied around (piwigo_local#1834).
+if (!defined('BD_ID')) {
+  define('BD_ID', basename(dirname(__DIR__)));
+}
+
+// --- 0. Boot of the commons ---
+// Loaded before the access gate: the gate itself comes from a common, by election.
 if (!function_exists('jm_boot_require_one') && is_readable($bd_root . '/include/jm-boot.php')) {
   require_once $bd_root . '/include/jm-boot.php';
 }
@@ -93,6 +85,22 @@ if (!function_exists('bd_admin_require')) {
     }
   }
 }
+
+// --- 1. Access level: any administrator manages the theme (piwigo_local#1433) ---
+// One level for the whole theme, applied before any of its code runs, the save
+// dispatcher included. One exception, on every extension: the "Maintenance &
+// advanced options" section (reset, export, import) is the webmaster's alone, so
+// its methods are reserved right after the gate, still before the dispatcher.
+// No callback adds a level of its own. Deliberately NOT defensive: without this
+// common jm_access_gate() is undefined and the page fails instead of opening
+// unguarded.
+bd_admin_require('jm-access.php', $bd_root . '/include');
+jm_access_gate('admin');
+jm_access_gate_webmaster(array('ws' => array(
+  'bootstrap_darkroom.settingsReset',
+  'bootstrap_darkroom.configExport',
+  'bootstrap_darkroom.configImport',
+)));
 
 // --- 2. Theme code ---
 require_once $bd_root . '/include/config.php';
@@ -204,10 +212,10 @@ $template->assign('JM_SECTION_HEADER_PARTIAL', $bd_tpl . 'jm-section-header.tpl'
 
 // --- 9. "?" button: "documentation in progress" placeholder, no help drawer yet ---
 // The Close label is a shared key (jm_help_wip_close): the catalogue is injected, with no
-// engine behind it, so it is included here, after load_language() and before it is read.
-if (is_readable($bd_root . '/include/jm-help-wip.lang.php')) {
-  include_once $bd_root . '/include/jm-help-wip.lang.php';
-}
+// engine behind it (COMMON-LOADING, case 2), so it is loaded here by election, after
+// load_language() and before it is read. Never at file level of a boot entry point: the
+// core fills $user['language'] later (piwigo_local#1909); this page runs after it.
+jm_boot_require_one('jm-help-wip.lang.php', $bd_root . '/include');
 $template->assign(array(
   'JM_HELP_WIP'             => true,
   'JM_HELP_WIP_TITLE'       => l10n('bd_help_wip_title'),
@@ -218,7 +226,7 @@ $template->assign(array(
 ));
 
 // --- 10. "Help & support", once, at the end of the first tab ---
-// Tabbed body (shared ADMIN-SHELL § placement): detached from the shell, which would
+// Tabbed body (ADMIN-SHELL-CONTRACT § Placement de l'accordéon Aide & support): detached from the shell, which would
 // otherwise render it outside the tabs, under every one of them. bd-body.tpl includes
 // it at the end of Appearance, after "Maintenance & advanced options".
 // The else is not decorative: without it the template includes an unassigned partial.
@@ -269,9 +277,8 @@ if (function_exists('jm_maintenance_prepare') && function_exists('jm_export_impo
     'feedback_id' => 'bd-import-feedback',
   ));
 }
-if (is_readable($bd_root . '/include/jm-export-import.lang.php')) {
-  include_once $bd_root . '/include/jm-export-import.lang.php';
-}
+// No engine loads it for a theme (case 2): by election, once the language is known.
+jm_boot_require_one('jm-export-import.lang.php', $bd_root . '/include');
 
 // --- 12. Stylesheets in <head>: shared design system, then the theme's delta ---
 bd_admin_require('jm-asset.php', $bd_root . '/include');
@@ -314,7 +321,10 @@ $template->assign(array(
   'BD_ABOUT_NOTICE_HTML' => \BootstrapDarkroom\About::renderNotice($bd_config->about_notice),
   // "View the page" button of the same section: the public page, in a new tab.
   'BD_ABOUT_URL'         => get_root_url() . 'about.php',
-  'BD_THEME'         => $bd_theme,
+  // Read by the wrapper (THEME-DETECTION): this page does not go through jm_assign_header(),
+  // so it sets the shared variable itself. And the wrapper's id, from the installed folder.
+  'JM_ADMIN_THEME'   => $bd_theme,
+  'BD_WRAPPER_ID'    => BD_ID,
   'BD_VARIANTS'      => bd_admin_variants($bd_config->bootstrap_theme),
   // Light / dark mode (#81): one grid per scheme, holding only the skins of that scheme.
   'BD_VARIANTS_LIGHT' => bd_admin_variants($bd_config->bootstrap_theme_light, \BootstrapDarkroom\Skins::LIGHT),

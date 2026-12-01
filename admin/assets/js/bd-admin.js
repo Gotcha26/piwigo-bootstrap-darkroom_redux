@@ -204,8 +204,14 @@
     return { open: open };
   }
 
+  // Selector of the panel's root wrapper. Its id is the installed folder's name, handed
+  // over by bd-landing.tpl (BDAdmin.wrapperId): never a literal here.
+  function rootSelector() {
+    return '[id="' + A.wrapperId + '"]';
+  }
+
   function saveButton() {
-    return document.querySelector('#bd-admin [data-action="config-save"]');
+    return document.querySelector(rootSelector() + ' [data-action="config-save"]');
   }
 
   function initSave(form) {
@@ -292,18 +298,18 @@
   }
 
   function init() {
-    if (!document.getElementById('bd-admin')) return;
+    if (!document.getElementById(A.wrapperId)) return;
     jm = window.jm || {};
     initVendorAlert();
     if (jm.createTabs) {
-      jm.createTabs({ namespace: 'bootstrap_darkroom', validTabs: TABS, idPrefix: 'bd', rootSelector: '#bd-admin' }).init();
+      jm.createTabs({ namespace: 'bootstrap_darkroom', validTabs: TABS, idPrefix: 'bd', rootSelector: rootSelector() }).init();
     }
     // Accordion mode, a per-browser preference set in the Maintenance section (#22).
     // "Expand all" opens every section, hidden tabs included: they are open when
     // the admin switches to them.
     var mode = jm.createAccordionModeControl ? jm.createAccordionModeControl({
       key: 'bootstrap_darkroom-accordion-mode',
-      expandAllScope: function () { return document.querySelectorAll('#bd-admin .jm-section'); }
+      expandAllScope: function () { return document.querySelectorAll(rootSelector() + ' .jm-section'); }
     }) : null;
     if (jm.createAccordion) {
       jm.createAccordion(mode ? { isSingleMode: function () { return mode.get() === 'single'; } } : {});
