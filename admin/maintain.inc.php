@@ -54,27 +54,80 @@ class bootstrap_darkroom_maintain extends ThemeMaintain {
     // shared with the fleet plugins.
   }
 
+  /**
+   * Uninstallation removes EVERYTHING the theme owns (LIFECYCLE-API § Désinstallation,
+   * piwigo_local#1749): the core does not touch the configuration when it deletes a
+   * theme, so this is the only place that does. Deactivation, for its part, keeps it all.
+   *
+   * - the settings row 'bootstrap_darkroom', the lineage stamp 'bootstrap_darkroom_lineage'
+   *   and the keys the theme inherited from the original ('bootstrap_darkroom_*'): one
+   *   prefix, 'bootstrap_darkroom', which names nothing but this theme;
+   * - the free update channel's keys, 'bd_free_update_*': a discovery cache and a
+   *   dismissal date written under the theme's short prefix by the jm-free-update common
+   *   (piwigo_local#1514). Narrow on purpose: 'bd' is too short to be a namespace;
+   * - the data folder local/bootstrap_darkroom/ (custom CSS, legal notice).
+   *
+   * The original and the redux share the settings row: deleting either build deletes the
+   * settings of the other, a loss the decision accepts. Never touched: local/jm-commons/,
+   * the asset store shared with the fleet.
+   */
   public function delete() {
-    // The 'bootstrap_darkroom' configuration is kept, as it always was: the theme
-    // is a drop-in replacement, and a reinstall must find its settings back.
-    //
-    // The free update channel's keys are not settings but a discovery cache and a
-    // dismissal date, written under the theme's name by the jm-free-update common:
-    // they go with the theme (piwigo_local#1514). Narrow prefix on purpose: 'bd' is
-    // too short to be a namespace, and nothing else of the theme must be purged.
     if (jm_boot_require_one('jm-config-purge.php', $this->inc())
         && function_exists('jm_purge_plugin_config')) {
+      jm_purge_plugin_config('bootstrap_darkroom');
       jm_purge_plugin_config('bd_free_update_');
     }
+    $this->removeDataDir();
+  }
+
+  /**
+   * Removes the theme's data folder under local/, links never followed: a link is
+   * unlinked on its own, its target is left alone. Best effort (a file that resists
+   * stays), and never fatal: the core is deleting the theme.
+   */
+  private function removeDataDir() {
+    require_once $this->inc() . '/config.php';
+    $dir = rtrim(\BootstrapDarkroom\Config::dataDir(), '/\\');
+    if (is_link($dir)) {
+      @unlink($dir) || @rmdir($dir);
+      return;
+    }
+    if (is_dir($dir)) {
+      $this->removeTree($dir);
+    }
+  }
+
+  /** Recursive removal without following links. */
+  private function removeTree($dir) {
+    $names = @scandir($dir);
+    if ($names === false) {
+      return;
+    }
+    foreach ($names as $name) {
+      if ($name === '.' || $name === '..') {
+        continue;
+      }
+      $path = $dir . '/' . $name;
+      if (is_link($path)) {
+        // Windows: a link to a folder is removed by rmdir(), not unlink().
+        @unlink($path) || @rmdir($path);
+      } elseif (is_dir($path)) {
+        $this->removeTree($path);
+      } else {
+        @unlink($path);
+      }
+    }
+    @rmdir($dir);
   }
 
   /**
    * Stamps the files version the installation now runs (issue #59). The core
-   * controls this path, so no guard of ours; fail-soft like the vendor store.
+   * controls this path, so no guard of ours; fail-soft like the vendor store. The
+   * stamp is written by jm_conf_set(), which Lineage loads by election.
    */
   private function recordLineage() {
     $lineage = $this->inc() . '/lineage.php';
-    if (is_readable($lineage) && function_exists('conf_update_param')) {
+    if (is_readable($lineage)) {
       require_once $lineage;
       \BootstrapDarkroom\Lineage::recordActivation(dirname(dirname(__FILE__)) . '/themeconf.inc.php');
     }

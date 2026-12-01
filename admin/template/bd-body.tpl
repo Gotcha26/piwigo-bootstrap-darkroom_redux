@@ -11,8 +11,8 @@
    that rule, so that rows do not show and then vanish on load; bd-admin.js keeps
    it in sync afterwards.
 
-   Every field carries a caption and a tooltip (shared TPL-BRICKS § documenting a
-   field, #29): the caption (.jm-field-desc, bd_desc_*) says what the field IS, the
+   Every field carries a caption and a tooltip (shared TPL-BRICKS § Documenter le rôle d'un
+   champ, #29): the caption (.jm-field-desc, bd_desc_*) says what the field IS, the
    tooltip (bd_tip_*) says HOW to use it. Tooltips may hold <br> and <code>, so they
    are printed unescaped; captions are escaped. *}
 <form id="bd-settings-form" class="jm-cols" autocomplete="off" novalidate>
@@ -425,8 +425,8 @@
    neither posted nor seen by the dirty tracker. *}
 {if isset($JM_MAINTENANCE_PARTIAL)}{include file=$JM_MAINTENANCE_PARTIAL}{/if}
 
-{* Shared "Help & support", once, last accordion of the first tab (shared ADMIN-SHELL
-   § placement): detached from the shell (inline => false in admin.inc.php), which
+{* Shared "Help & support", once, last accordion of the first tab (ADMIN-SHELL-CONTRACT
+   § Placement de l'accordéon Aide & support): detached from the shell (inline => false in admin.inc.php), which
    would otherwise render it under every tab. *}
 {if isset($JM_HELP_SUPPORT_PARTIAL)}{include file=$JM_HELP_SUPPORT_PARTIAL}{/if}
 

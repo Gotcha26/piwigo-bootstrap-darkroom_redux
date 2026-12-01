@@ -15,6 +15,22 @@ defined('PHPWG_ROOT_PATH') or die('Hacking attempt!');
  * stays exactly the one a form save writes.
  */
 
+// Version of the export FILE FORMAT, written in _schema_version: never the version of the
+// stored settings (Config::CONF_VERSION, raised with every setting added), or each new
+// setting would make every earlier export unimportable (schema_too_old). It rises only if
+// the format of the file changes, i.e. a key is renamed or reinterpreted: adding a setting
+// does not, the import completes a missing key from the current value.
+// 24 is where the settings version stood when the format was detached from it, so that no
+// file ever written (exports carried the settings version, 20 to 24) is "too new".
+if (!defined('BD_CONFIG_SCHEMA_VERSION')) {
+  define('BD_CONFIG_SCHEMA_VERSION', 24);
+}
+// Oldest format still imported: the exports already published carry 20 to 23. They only hold
+// keys the import knows (CONFIG-EXPORT-IMPORT, accepted range); no key was renamed since.
+if (!defined('BD_CONFIG_SCHEMA_VERSION_MIN')) {
+  define('BD_CONFIG_SCHEMA_VERSION_MIN', 20);
+}
+
 if (!function_exists('bd_admin_config_types')) {
   /**
    * Type of each stored setting (Config::$types), keyed like bd_admin_config_keys().
@@ -109,6 +125,26 @@ if (!function_exists('bd_admin_config_import')) {
   }
 }
 
+if (!function_exists('bd_admin_expimp_cfg')) {
+  /**
+   * Scope of the shared export / import block (contract of jm-export-import.php).
+   *
+   * @return array
+   */
+  function bd_admin_expimp_cfg() {
+    return array(
+      'plugin_id'          => 'bootstrap_darkroom',
+      'schema_version'     => BD_CONFIG_SCHEMA_VERSION,
+      'schema_version_min' => BD_CONFIG_SCHEMA_VERSION_MIN,
+      'snapshot'           => 'bd_admin_config_snapshot',
+      // No 'licensed' hook: its refusal reads "Pro licence required". Both methods
+      // are reserved to the webmaster by jm_access_gate_webmaster() in
+      // admin.inc.php, before the dispatcher runs.
+      'save'               => 'bd_admin_config_import',
+    );
+  }
+}
+
 if (!function_exists('bd_admin_expimp_methods')) {
   /**
    * Shared configExport / configImport methods, for jm_ws_admin_page_dispatch().
@@ -120,17 +156,7 @@ if (!function_exists('bd_admin_expimp_methods')) {
     if (!function_exists('jm_ws_methods_export_import')) {
       return array();
     }
-    return jm_ws_methods_export_import(array(
-      'config' => array(
-        'plugin_id'      => 'bootstrap_darkroom',
-        'schema_version' => \BootstrapDarkroom\Config::CONF_VERSION,
-        'snapshot'       => 'bd_admin_config_snapshot',
-        // No 'licensed' hook: its refusal reads "Pro licence required". Both methods
-        // are reserved to the webmaster by jm_access_gate_webmaster() in
-        // admin.inc.php, before the dispatcher runs.
-        'save'           => 'bd_admin_config_import',
-      ),
-    ));
+    return jm_ws_methods_export_import(array('config' => bd_admin_expimp_cfg()));
   }
 }
 

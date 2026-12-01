@@ -36,6 +36,7 @@ function bd_assert($c, $m) {
   }
 }
 
+require_once __DIR__ . '/_hub.php';
 require dirname(__DIR__) . '/include/lineage.php';
 
 use BootstrapDarkroom\Lineage;
@@ -83,7 +84,7 @@ function bd_run(array $env) {
   $env += array(
     'BD_L_IN_ADMIN' => '1', 'BD_L_ADMIN' => '1', 'BD_L_WEBMASTER' => '1',
     'BD_L_CONF' => '{}', 'BD_L_DB_VERSION' => '', 'BD_L_FS_VERSION' => '0.1.0', 'BD_L_PURGE_FAILS' => '0',
-    'BD_L_MODE' => 'apply',
+    'BD_L_MODE' => 'apply', 'BD_L_HUB' => jm_test_hub_root(), 'BD_L_NO_CONF' => '0',
   );
   foreach ($env as $k => $v) {
     putenv($k . '=' . $v);
@@ -135,11 +136,14 @@ $r = bd_run($orig + array('BD_L_IN_ADMIN' => '0'));
 bd_assert($r['ev'] !== null && $r['ev']['purges'] === 0 && !$r['ev']['writes'] && $r['ev']['queries'] === 0,
   'webmaster on a front page: nothing, no SQL (IN_ADMIN half of the guard)');
 
-// 2.5 Already stamped at the files version: the steady state costs no SQL and no write
+// 2.5 Already stamped at the files version: the steady state reads ONE config row (the stamp,
+//     by jm_conf_get()), never the themes table, and writes nothing
 $stamped = array('bootstrap_darkroom' => '{"conf_version":20}', 'bootstrap_darkroom_lineage' => '{"version":"0.1.0","origin":"adopted_original"}');
 $r = bd_run(array('BD_L_CONF' => json_encode($stamped), 'BD_L_DB_VERSION' => '16.e'));
-bd_assert($r['ev'] !== null && $r['ev']['purges'] === 0 && !$r['ev']['writes'] && !$r['ev']['infos'] && $r['ev']['queries'] === 0,
-  'stamped at the files version: no purge, no write, no notice, no SQL');
+bd_assert($r['ev'] !== null && $r['ev']['purges'] === 0 && !$r['ev']['writes'] && !$r['ev']['infos'],
+  'stamped at the files version: no purge, no write, no notice');
+bd_assert($r['ev']['queries'] === 1 && strpos($r['ev']['sql'][0], 'SELECT value FROM piwigo_config WHERE param="bootstrap_darkroom_lineage"') === 0,
+  'stamped at the files version: one SQL statement, the stamp row read by jm_conf_get(), no themes query');
 
 // 2.6 A purge that fails is retried: the stamp is NOT written
 $r = bd_run($orig + array('BD_L_PURGE_FAILS' => '1'));
@@ -180,8 +184,8 @@ bd_assert($r['ev'] !== null && !$r['ev']['infos'] && $r['ev']['queries'] === 0,
   'public page, visitor: no notice, no SQL');
 
 $r = bd_run(array('BD_L_MODE' => 'notify', 'BD_L_IN_ADMIN' => '0', 'BD_L_CONF' => json_encode($stamped), 'BD_L_DB_VERSION' => '16.e'));
-bd_assert($r['ev'] !== null && !$r['ev']['infos'] && $r['ev']['queries'] === 0,
-  'public page, webmaster, already stamped: no notice, no SQL (steady state)');
+bd_assert($r['ev'] !== null && !$r['ev']['infos'] && $r['ev']['queries'] === 1 && !$r['ev']['writes'],
+  'public page, webmaster, already stamped: no notice, one stamp row read, no write (steady state)');
 
 $r = bd_run(array('BD_L_MODE' => 'notify', 'BD_L_IN_ADMIN' => '0'));
 bd_assert($r['ev'] !== null && !$r['ev']['infos'],
@@ -193,8 +197,41 @@ bd_assert($r['ev'] !== null && !$r['ev']['infos'],
 $r = bd_run(array('BD_L_MODE' => 'activate', 'BD_L_IN_ADMIN' => '0', 'BD_L_ADMIN' => '0', 'BD_L_WEBMASTER' => '0', 'BD_L_FS_VERSION' => '0.3.0'));
 $stamp = isset($r['ev']['writes']['bootstrap_darkroom_lineage']) ? json_decode($r['ev']['writes']['bootstrap_darkroom_lineage'], true) : null;
 bd_assert($r['ev'] !== null && is_array($stamp) && $stamp['version'] === '0.3.0' && $stamp['origin'] === 'activated'
-  && $r['ev']['purges'] === 0 && $r['ev']['queries'] === 0,
-  'activation: stamps the files version as "activated" (the core controls that path), no purge, no SQL');
+  && $r['ev']['purges'] === 0 && $r['ev']['queries'] === 1 && strpos($r['ev']['sql'][0], 'INSERT INTO piwigo_config') === 0,
+  'activation: stamps the files version as "activated" (the core controls that path) by one jm_conf_set() upsert, no purge, no themes query');
+
+// ---------------------------------------------------------------------------
+// Part 4b - the stamp goes through jm_conf_set() / jm_conf_get() (piwigo_local#1749, redux #97 and #88)
+// ---------------------------------------------------------------------------
+// An origin with an apostrophe, quotes and a backslash: stored as the plain JSON the common escapes ITSELF, read
+// back identically. A hand-made addslashes() on top would double every backslash and break the JSON.
+$r = bd_run(array('BD_L_MODE' => 'roundtrip', 'BD_L_IN_ADMIN' => '0'));
+$back = isset($r['ev']['roundtrip']) ? json_decode($r['ev']['roundtrip'], true) : null;
+bd_assert($r['ev'] !== null && is_array($back) && $back['origin'] === "it's \"quoted\" \\ back" && $back['version'] === '0.1.0',
+  'stamp round trip: an origin with apostrophe, quotes and backslash is stored and read back as it was, not escaped twice');
+bd_assert(isset($r['ev']['writes']['bootstrap_darkroom_lineage'])
+  && json_decode($r['ev']['writes']['bootstrap_darkroom_lineage'], true) !== null,
+  'stamp round trip: the stored value is valid, unescaped JSON');
+
+$src = file_get_contents(dirname(__DIR__) . '/include/lineage.php');
+$code = '';
+foreach (token_get_all($src) as $t) {
+  if (is_array($t) && ($t[0] === T_COMMENT || $t[0] === T_DOC_COMMENT)) {
+    continue;
+  }
+  $code .= is_array($t) ? $t[1] : $t;
+}
+bd_assert(strpos($code, 'conf_update_param') === false && strpos($code, 'addslashes') === false,
+  'lineage.php: no conf_update_param() and no hand-made addslashes() left (CONFIG-MANAGER, the four writes)');
+
+// Without the accessors (a clone without a build), nothing can be remembered: the theme neither purges nor writes
+// (it would purge again on every page, the stamp that stops the retries being unwritable).
+$r = bd_run($orig + array('BD_L_NO_CONF' => '1'));
+bd_assert($r['ev'] !== null && $r['ev']['purges'] === 0 && !$r['ev']['writes'] && !$r['ev']['infos'],
+  'no jm-conf.php available: no purge, no write, no notice');
+$r = bd_run($pub + array('BD_L_NO_CONF' => '1'));
+bd_assert($r['ev'] !== null && !$r['ev']['infos'] && !$r['ev']['writes'],
+  'no jm-conf.php available, public page: no notice, no write');
 
 // ---------------------------------------------------------------------------
 // Part 5 - wiring of the admin page (found on the lab: the notice came out as a raw key)

@@ -56,7 +56,7 @@ Un thème Piwigo qui met vos photos au premier plan : un style sombre et calme i
 
 > **⚠️ IMPORTANT : le dossier doit s'appeler `bootstrap_darkroom`**, jamais `redux`. Ce nom est l'identité du thème pour Piwigo.
 
-**Connexion sortante :** depuis sa page d'administration, le thème vérifie ses mises à jour auprès de pro.julien-moreau.fr. À l'activation et à la mise à jour, il y télécharge aussi son lot de composants partagés (`/commons/`) ; si ce lot manque, le navigateur de l'administrateur charge `marked` et `mermaid` (tiroir d'aide) depuis jsDelivr. [Ce qui est transmis](https://pro.julien-moreau.fr/legal/confidentialite.php#extensions-gratuites)
+**Connexion sortante :** depuis sa page d'administration, le thème vérifie ses mises à jour auprès de pro.julien-moreau.fr. À l'activation et à la mise à jour, il y télécharge aussi son lot de composants partagés (`/commons/`) ; si ce lot manque, le navigateur charge depuis jsDelivr les composants qui lui manquent. [Ce qui est transmis](https://pro.julien-moreau.fr/legal/confidentialite.php#extensions-gratuites)
 
 ## Vous venez de Bootstrap Darkroom d'origine ?
 
@@ -144,6 +144,9 @@ Non, cette étape est réservée au webmaster.
 
 **Puis-je revenir à l'original ?**  
 Oui : restaurez votre sauvegarde de `themes/bootstrap_darkroom`. Vos réglages sont inchangés.
+
+**Que devient ma configuration si je supprime le thème ?**  
+Tout part avec lui : les réglages, le suivi de reprise et le dossier `local/bootstrap_darkroom/` (votre CSS et vos mentions légales). Désactiver le thème ne supprime rien. La ligne de réglages étant partagée avec l'original, supprimer l'un des deux supprime aussi les réglages de l'autre : exportez-les avant, depuis la section « Maintenance » du panneau.
 
 **Dois-je compiler quoi que ce soit pour personnaliser l'apparence ?**  
 Non. Placez vos surcharges dans `local/bootstrap_darkroom/custom.css`, ou dans l'éditeur CSS du panneau de réglages.

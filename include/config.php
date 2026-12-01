@@ -297,9 +297,19 @@ class Config {
     }
   }
 
+  /**
+   * Data folder of the theme under the gallery's local/: the custom CSS and the legal
+   * notice live there. The theme owns it, delete() removes it (LIFECYCLE-API).
+   *
+   * @return string With its trailing slash.
+   */
+  public static function dataDir() {
+    return PHPWG_ROOT_PATH . PWG_LOCAL_DIR . 'bootstrap_darkroom/';
+  }
+
   private function initFiles() {
-    $this->files[self::KEY_CUSTOM_CSS] = PHPWG_ROOT_PATH . PWG_LOCAL_DIR . 'bootstrap_darkroom/custom.css';
-    $this->files[self::KEY_ABOUT_NOTICE] = PHPWG_ROOT_PATH . PWG_LOCAL_DIR . 'bootstrap_darkroom/about-notice.html';
+    $this->files[self::KEY_CUSTOM_CSS] = self::dataDir() . 'custom.css';
+    $this->files[self::KEY_ABOUT_NOTICE] = self::dataDir() . 'about-notice.html';
   }
 
   public function __set($key, $value) {

@@ -1,0 +1,84 @@
+<?php
+/**
+ * The panel's root wrapper: its id is the installed folder's name, derived from a constant, and it reads
+ * the admin theme from the shared variable (redux issue #101; piwigo_local#1834 and #1709).
+ *
+ * Why: the whole cascade of the panel (the stylesheet, getElementById, the tabs root, the dirty tracker)
+ * hangs on that id. A literal copied around drifts from the folder, and the old private variable
+ * BD_THEME was the one name the wrapper read besides the shared JM_ADMIN_THEME of THEME-DETECTION.
+ *
+ * Property, on the files that carry it:
+ *  1. bd-landing.tpl: the wrapper's id is {$BD_WRAPPER_ID}, its data-theme comes from $JM_ADMIN_THEME;
+ *  2. admin.inc.php: BD_ID is basename(dirname(__DIR__)) (the root of the theme, seen from admin/), and the
+ *     page assigns BD_WRAPPER_ID => BD_ID (a bare constant) and JM_ADMIN_THEME; BD_THEME is gone;
+ *  3. no literal 'bd-admin' id is left in the script, the stylesheet or the templates (the CSS/JS selectors
+ *     follow the id: the stylesheet is anchored on the installed folder's name, the script on wrapperId);
+ *  4. the template hands wrapperId to the script, which reads it.
+ *
+ * Run: php tests/test_admin_wrapper.php
+ */
+
+$fail = 0;
+function bd_assert($c, $m) {
+  global $fail;
+  if (!$c) {
+    fwrite(STDERR, "FAIL: $m\n");
+    $fail++;
+  } else {
+    echo "ok: $m\n";
+  }
+}
+
+$root = dirname(__DIR__);
+$tpl  = file_get_contents($root . '/admin/template/bd-landing.tpl');
+$page = file_get_contents($root . '/admin/admin.inc.php');
+$js   = file_get_contents($root . '/admin/assets/js/bd-admin.js');
+$scss = file_get_contents($root . '/admin/assets/css/bd-admin.scss');
+$body = file_get_contents($root . '/admin/template/bd-body.tpl');
+
+// Smarty comments out of the template before reading it.
+$tpl_code = preg_replace('/\{\*.*?\*\}/s', '', $tpl);
+
+preg_match('/<div\b[^>]*\bjm-plugin-admin\b[^>]*>/', $tpl_code, $wrapper);
+$wrapper = isset($wrapper[0]) ? $wrapper[0] : '';
+bd_assert($wrapper !== '', 'bd-landing.tpl: the root wrapper .jm-plugin-admin is there');
+bd_assert(preg_match('/\bid="\{\$BD_WRAPPER_ID(\|[^}]*)?\}"/', $wrapper) === 1,
+  'bd-landing.tpl: the wrapper id is {$BD_WRAPPER_ID}, never a literal');
+bd_assert(strpos($wrapper, '$JM_ADMIN_THEME') !== false && strpos($wrapper, 'BD_THEME') === false,
+  'bd-landing.tpl: the wrapper reads $JM_ADMIN_THEME, the shared variable (no private BD_THEME)');
+bd_assert(preg_match('/wrapperId:\s*\'\{\$BD_WRAPPER_ID\|escape:\'javascript\'\}\'/', $tpl_code) === 1,
+  'bd-landing.tpl: hands the id to the script as BDAdmin.wrapperId');
+
+// PHP without comments.
+$code = '';
+foreach (token_get_all($page) as $t) {
+  if (is_array($t) && ($t[0] === T_COMMENT || $t[0] === T_DOC_COMMENT)) {
+    continue;
+  }
+  $code .= is_array($t) ? $t[1] : $t;
+}
+bd_assert(preg_match('/define\(\s*\'BD_ID\'\s*,\s*basename\(\s*dirname\(\s*__DIR__\s*\)\s*\)\s*\)/', $code) === 1,
+  'admin.inc.php: BD_ID = basename(dirname(__DIR__)), the theme folder as seen from admin/');
+bd_assert(preg_match('/\'BD_WRAPPER_ID\'\s*=>\s*BD_ID\s*,/', $code) === 1,
+  'admin.inc.php: BD_WRAPPER_ID is assigned the bare constant BD_ID');
+bd_assert(preg_match('/\'JM_ADMIN_THEME\'\s*=>\s*\$bd_theme/', $code) === 1 && strpos($code, "'BD_THEME'") === false,
+  'admin.inc.php: assigns JM_ADMIN_THEME (this page does not go through jm_assign_header()), no BD_THEME');
+
+// The folder name of the theme is what the constant yields once installed.
+bd_assert(basename(dirname($root . '/admin/admin.inc.php', 2)) === basename($root),
+  'BD_ID resolves to the root folder of the theme from admin/admin.inc.php');
+
+// No literal id left anywhere.
+foreach (array('bd-admin.js' => $js, 'bd-admin.scss' => $scss, 'bd-body.tpl' => $body, 'bd-landing.tpl' => $tpl_code) as $name => $src) {
+  // The file NAME 'bd-admin.js' / 'bd-admin.css' is not the id: strip it before looking.
+  $bare = preg_replace('/bd-admin\.(js|css|scss)\b/', '', $src);
+  bd_assert(preg_match('/#bd-admin\b|[\'"]bd-admin[\'"]|id="bd-admin"/', $bare) !== 1,
+    "$name: no literal 'bd-admin' id or selector left");
+}
+bd_assert(preg_match('/^#bootstrap_darkroom \{/m', $scss) === 1,
+  'bd-admin.scss: the panel rules are anchored on the installed folder\'s name, #bootstrap_darkroom');
+bd_assert(strpos($js, 'A.wrapperId') !== false && strpos($js, 'getElementById(A.wrapperId)') !== false,
+  'bd-admin.js: finds the panel through BDAdmin.wrapperId');
+
+echo $fail === 0 ? "\nAll good.\n" : "\n$fail failure(s).\n";
+exit($fail === 0 ? 0 : 1);

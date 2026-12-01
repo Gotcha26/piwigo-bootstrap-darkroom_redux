@@ -57,7 +57,7 @@ A Piwigo theme that puts your photos first: a calm, dark, Lightroom-inspired loo
 
 > **⚠️ IMPORTANT : the folder must be named `bootstrap_darkroom`**, never `redux`. That name is the theme's identity for Piwigo.
 
-**Outbound connection:** from its administration page, the theme checks for its updates with pro.julien-moreau.fr. On activation and on update, it also downloads its bundle of shared components from there (`/commons/`); if that bundle is missing, the administrator's browser loads `marked` and `mermaid` (help drawer) from jsDelivr. [What is transmitted](https://pro.julien-moreau.fr/legal/confidentialite.php?lang=en#extensions-gratuites)
+**Outbound connection:** from its administration page, the theme checks for its updates with pro.julien-moreau.fr. On activation and on update, it also downloads its bundle of shared components from there (`/commons/`); if that bundle is missing, the browser loads the components it lacks from jsDelivr. [What is transmitted](https://pro.julien-moreau.fr/legal/confidentialite.php?lang=en#extensions-gratuites)
 
 ## Coming from the original Bootstrap Darkroom?
 
@@ -145,6 +145,9 @@ No, this step is reserved to the webmaster.
 
 **Can I go back to the original?**  
 Yes: restore your backup of `themes/bootstrap_darkroom`. Your settings are unchanged.
+
+**What happens to my configuration if I delete the theme?**  
+All of it goes with the theme: the settings, the takeover tracking and the `local/bootstrap_darkroom/` folder (your CSS and legal notice). Deactivating the theme deletes nothing. The settings row is shared with the original, so deleting either build also deletes the settings of the other: export them first, from the panel's "Maintenance" section.
 
 **Do I need to build anything to customize the look?**  
 No. Put your overrides in `local/bootstrap_darkroom/custom.css`, or in the settings panel's CSS editor.

@@ -167,6 +167,6 @@ if (!function_exists('bd_admin_vendor_methods')) {
     if (!function_exists('jm_ws_methods_vendor_retry')) {
       return array();
     }
-    return jm_ws_methods_vendor_retry(array('enabled' => true));
+    return jm_ws_methods_vendor_retry(array());
   }
 }
