@@ -179,27 +179,27 @@
     <div id="infopanel-right" class="col-lg-6 col-12">
     <!-- metadata -->
 {if isset($metadata)}
-{if isset($loaded_plugins['exif_view'])}
-{assign var="exif_make" value="{'exif_field_Make'|@translate}"}
-{assign var="exif_model" value="{'exif_field_Model'|@translate}"}
-{assign var="exif_lens" value="{'exif_field_UndefinedTag:0xA434'|@translate}"}
-{assign var="exif_fnumber" value="{'exif_field_FNumber'|@translate}"}
-{assign var="exif_iso" value="{'exif_field_ISOSpeedRatings'|@translate}"}
-{assign var="exif_focal_length" value="{'exif_field_FocalLength'|@translate}"}
-{assign var="exif_flash" value="{'exif_field_Flash'|@translate}"}
-{assign var="exif_exposure_time" value="{'exif_field_ExposureTime'|@translate}"}
-{assign var="exif_exposure_bias" value="{'exif_field_ExposureBiasValue'|@translate}"}
-{else}
-{assign var="exif_make" value="Make"}
-{assign var="exif_model" value="Model"}
-{assign var="exif_lens" value="UndefinedTag:0xA434"}
-{assign var="exif_fnumber" value="FNumber"}
-{assign var="exif_iso" value="ISOSpeedRatings"}
-{assign var="exif_focal_length" value="FocalLength"}
-{assign var="exif_flash" value="Flash"}
-{assign var="exif_exposure_time" value="ExposureTime"}
-{assign var="exif_exposure_bias" value="ExposureBiasValue"}
-{/if}
+{* The core indexes $metadata.0.lines by the translated label as soon as one exists, whatever
+   provides it (exif_view, Easy Camera EXIF, a local language file), else by the raw key:
+   look up the former, then fall back to the latter, with no condition on a plugin (#105). *}
+{assign var="exif_make" value='exif_field_Make'|@translate}
+{assign var="exif_model" value='exif_field_Model'|@translate}
+{assign var="exif_lens" value='exif_field_UndefinedTag:0xA434'|@translate}
+{assign var="exif_fnumber" value='exif_field_FNumber'|@translate}
+{assign var="exif_iso" value='exif_field_ISOSpeedRatings'|@translate}
+{assign var="exif_focal_length" value='exif_field_FocalLength'|@translate}
+{assign var="exif_flash" value='exif_field_Flash'|@translate}
+{assign var="exif_exposure_time" value='exif_field_ExposureTime'|@translate}
+{assign var="exif_exposure_bias" value='exif_field_ExposureBiasValue'|@translate}
+{if !is_array($metadata.0.lines) || !array_key_exists($exif_make, $metadata.0.lines)}{assign var="exif_make" value="Make"}{/if}
+{if !is_array($metadata.0.lines) || !array_key_exists($exif_model, $metadata.0.lines)}{assign var="exif_model" value="Model"}{/if}
+{if !is_array($metadata.0.lines) || !array_key_exists($exif_lens, $metadata.0.lines)}{assign var="exif_lens" value="UndefinedTag:0xA434"}{/if}
+{if !is_array($metadata.0.lines) || !array_key_exists($exif_fnumber, $metadata.0.lines)}{assign var="exif_fnumber" value="FNumber"}{/if}
+{if !is_array($metadata.0.lines) || !array_key_exists($exif_iso, $metadata.0.lines)}{assign var="exif_iso" value="ISOSpeedRatings"}{/if}
+{if !is_array($metadata.0.lines) || !array_key_exists($exif_focal_length, $metadata.0.lines)}{assign var="exif_focal_length" value="FocalLength"}{/if}
+{if !is_array($metadata.0.lines) || !array_key_exists($exif_flash, $metadata.0.lines)}{assign var="exif_flash" value="Flash"}{/if}
+{if !is_array($metadata.0.lines) || !array_key_exists($exif_exposure_time, $metadata.0.lines)}{assign var="exif_exposure_time" value="ExposureTime"}{/if}
+{if !is_array($metadata.0.lines) || !array_key_exists($exif_exposure_bias, $metadata.0.lines)}{assign var="exif_exposure_bias" value="ExposureBiasValue"}{/if}
 
       <div id="card-metadata" class="card mb-2">
         <div class="card-body">
@@ -227,7 +227,7 @@
                 <div class="row">
                   {if is_array($metadata.0.lines) && (array_key_exists("{$exif_fnumber}", $metadata.0.lines))}
                   <div class="col-6 col-sm-4">
-                    <span class="camera-aperture fa-2x pr-2" title="{$exif_fnumber}"></span> f/{$metadata.0.lines[{$exif_fnumber}]}
+                    <span class="camera-aperture fa-2x pr-2" title="{$exif_fnumber}"></span> {if $metadata.0.lines[{$exif_fnumber}]|lower|truncate:2:'':true != 'f/'}f/{/if}{$metadata.0.lines[{$exif_fnumber}]}
                   </div>
                   {/if}
                   {if is_array($metadata.0.lines) && (array_key_exists("{$exif_focal_length}", $metadata.0.lines))}
