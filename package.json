@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "minify": "node ../.local/scripts/minify.js .local/scripts/.env.project",
-    "test:php": "php tests/run_tests.php"
+    "test:php": "php tests/run_tests.php",
+    "test:js": "node --test \"tests/js/**/*.test.js\" \"tests/js/**/*.test.mjs\""
   }
 }
