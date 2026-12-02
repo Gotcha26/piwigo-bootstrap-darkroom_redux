@@ -19,6 +19,10 @@
 // The panel's root wrapper carries the installed folder's name as its id (BD_ID in
 // admin/admin.inc.php, piwigo_local#1834): the theme is installed under themes/bootstrap_darkroom.
 #bootstrap_darkroom {
+  // Hauteur initiale de l'éditeur de CSS personnalisé (#bd-f-custom_css, le seul éditeur de code du
+  // panneau) : token du commun, le commun ne fixant sinon qu'un plancher (min-height).
+  --jm-code-editor-height: 260px;
+
   // Piwigo's admin theme gives <form> a margin, which narrows the sections inside
   // the form compared to "Help & support", rendered outside it.
   #bd-settings-form {
@@ -43,12 +47,6 @@
   // Custom CSS editor (#21). The wrapper comes from the shared code editor; the
   // chrome follows the --jm-* tokens, so light and dark come for free. Syntax
   // colours are a small dedicated palette, outside the design system.
-  // Hauteur initiale de CET éditeur : le commun ne fixe qu'un plancher (min-height). Aucun jeton
-  // de hauteur n'existe encore : surcharge en dette, à migrer avec le lot Gotcha26/piwigo_local#1908.
-  #bd-f-custom_css + .jm-code-editor-wrap {
-    height: 260px;
-  }
-
   .cm-s-bd-jm.CodeMirror {
     height: 100%;
     background: var(--jm-surface);
