@@ -123,7 +123,8 @@ class bootstrap_darkroom_maintain extends ThemeMaintain {
   /**
    * Stamps the files version the installation now runs (issue #59). The core
    * controls this path, so no guard of ours; fail-soft like the vendor store. The
-   * stamp is written by jm_conf_set(), which Lineage loads by election.
+   * stamp is written by jm_conf_set(), which Lineage loads by election; it is read back
+   * in $conf by the next request (the write does not update $conf), never by an SQL read.
    */
   private function recordLineage() {
     $lineage = $this->inc() . '/lineage.php';

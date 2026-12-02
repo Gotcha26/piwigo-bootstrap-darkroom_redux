@@ -136,14 +136,20 @@ $r = bd_run($orig + array('BD_L_IN_ADMIN' => '0'));
 bd_assert($r['ev'] !== null && $r['ev']['purges'] === 0 && !$r['ev']['writes'] && $r['ev']['queries'] === 0,
   'webmaster on a front page: nothing, no SQL (IN_ADMIN half of the guard)');
 
-// 2.5 Already stamped at the files version: the steady state reads ONE config row (the stamp,
-//     by jm_conf_get()), never the themes table, and writes nothing
+// 2.5 Already stamped at the files version: the steady state reads the stamp in $conf, which the core
+//     loaded at boot (THEME-LINEAGE: no SQL at all), never the themes table, and writes nothing
 $stamped = array('bootstrap_darkroom' => '{"conf_version":20}', 'bootstrap_darkroom_lineage' => '{"version":"0.1.0","origin":"adopted_original"}');
 $r = bd_run(array('BD_L_CONF' => json_encode($stamped), 'BD_L_DB_VERSION' => '16.e'));
 bd_assert($r['ev'] !== null && $r['ev']['purges'] === 0 && !$r['ev']['writes'] && !$r['ev']['infos'],
   'stamped at the files version: no purge, no write, no notice');
-bd_assert($r['ev']['queries'] === 1 && strpos($r['ev']['sql'][0], 'SELECT value FROM piwigo_config WHERE param="bootstrap_darkroom_lineage"') === 0,
-  'stamped at the files version: one SQL statement, the stamp row read by jm_conf_get(), no themes query');
+bd_assert($r['ev']['queries'] === 0 && !$r['ev']['sql'],
+  'stamped at the files version: no SQL statement at all, the stamp is read in $conf (no config row, no themes query)');
+// The verdict does not change with the source of the read: a stale stamp in $conf is an upgrade.
+$stale = array('bootstrap_darkroom' => '{"conf_version":20}', 'bootstrap_darkroom_lineage' => '{"version":"0.0.9","origin":"adopted_original"}');
+$r = bd_run(array('BD_L_CONF' => json_encode($stale)));
+bd_assert($r['ev'] !== null && $r['ev']['purges'] === 1 && $r['ev']['queries'] === 2
+  && strpos(implode("\n", $r['ev']['sql']), 'SELECT value FROM piwigo_config') === false,
+  'stale stamp in $conf: purged and restamped, reading the stamp costs no SQL (only the themes row and the write)');
 
 // 2.6 A purge that fails is retried: the stamp is NOT written
 $r = bd_run($orig + array('BD_L_PURGE_FAILS' => '1'));
@@ -184,8 +190,8 @@ bd_assert($r['ev'] !== null && !$r['ev']['infos'] && $r['ev']['queries'] === 0,
   'public page, visitor: no notice, no SQL');
 
 $r = bd_run(array('BD_L_MODE' => 'notify', 'BD_L_IN_ADMIN' => '0', 'BD_L_CONF' => json_encode($stamped), 'BD_L_DB_VERSION' => '16.e'));
-bd_assert($r['ev'] !== null && !$r['ev']['infos'] && $r['ev']['queries'] === 1 && !$r['ev']['writes'],
-  'public page, webmaster, already stamped: no notice, one stamp row read, no write (steady state)');
+bd_assert($r['ev'] !== null && !$r['ev']['infos'] && $r['ev']['queries'] === 0 && !$r['ev']['writes'],
+  'public page, webmaster, already stamped: no notice, no SQL, no write (steady state)');
 
 $r = bd_run(array('BD_L_MODE' => 'notify', 'BD_L_IN_ADMIN' => '0'));
 bd_assert($r['ev'] !== null && !$r['ev']['infos'],
