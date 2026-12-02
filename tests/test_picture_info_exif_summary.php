@@ -37,7 +37,22 @@ function bd_assert($c, $m) {
   }
 }
 
+// Structural guard (#107), independent of the core: the EXIF card lives in its own partial,
+// which picture_info_cards.tpl includes and which child themes (BC-BG) resolve through the
+// core's template dirs. Moving it back inline would silently break them.
+$bd_cards_src = @file_get_contents(dirname(__DIR__) . '/template/picture_info_cards.tpl');
+$bd_exif_src = @file_get_contents(dirname(__DIR__) . '/template/picture_info_exif.tpl');
+bd_assert($bd_exif_src !== false && strpos($bd_exif_src, 'id="card-metadata"') !== false,
+  '#107: template/picture_info_exif.tpl exists and carries #card-metadata');
+bd_assert($bd_cards_src !== false && strpos($bd_cards_src, "{include file='picture_info_exif.tpl'}") !== false,
+  '#107: picture_info_cards.tpl includes picture_info_exif.tpl');
+bd_assert($bd_cards_src !== false && strpos($bd_cards_src, 'id="card-metadata"') === false,
+  '#107: picture_info_cards.tpl no longer holds an inline copy of the card');
+
 if (!is_readable(dirname(__DIR__) . '/template/picture_info_cards.tpl') || !is_readable(BD_EXIF_SMARTY_CORE)) {
+  if ($fail > 0) {
+    exit(1);
+  }
   echo "NOT RUN - Piwigo core (Smarty) or template missing from this clone.\n";
   echo "This test counts as neither success nor failure: it does not run here.\n";
   exit(0);
