@@ -138,7 +138,8 @@ class Lineage {
 
   /**
    * Verdict plus the files version, or null when nothing needs deciding. The
-   * steady state (stamp == files version) costs one config row (jm_conf_get) and a 2 KB read; the themes table is not queried.
+   * steady state (stamp == files version) costs a 2 KB file read and no SQL: the stamp is read
+   * in $conf, already loaded by the core; the themes table is not queried.
    */
   private static function diagnose($themeconf) {
     global $conf;
@@ -147,12 +148,16 @@ class Lineage {
     if ($fs === '') {
       return null;
     }
-    // Nothing can be remembered without the accessors (a clone without a build): deciding would
-    // purge again on every page, since the stamp that stops the retries could never be written.
+    // Still required although the read no longer uses them: nothing can be remembered without
+    // jm_conf_set() (a clone without a build), so deciding would purge again on every page, the
+    // stamp that stops the retries never being writable.
     if (!self::loadConfAccessors()) {
       return null;
     }
-    $raw = jm_conf_get(self::CONF_PARAM);
+    // Read in $conf, which the core loaded whole at boot: no SQL. Safe because no read follows a
+    // write within one request (jm_conf_set() leaves $conf untouched): apply() reads then writes,
+    // notifyPending() only reads, recordActivation() only writes.
+    $raw = isset($conf[self::CONF_PARAM]) ? $conf[self::CONF_PARAM] : null;
     $stamp = is_string($raw) ? json_decode($raw, true) : null;
     if (is_array($stamp) && isset($stamp['version']) && $stamp['version'] === $fs) {
       return null;
@@ -169,7 +174,8 @@ class Lineage {
 
   /**
    * The stamp is a state flag (STATE-FLAGS, THEME-LINEAGE): a JSON string written by
-   * jm_conf_set(), which escapes it itself, and read back by jm_conf_get(). Never
+   * jm_conf_set(), which escapes it itself, and read back in $conf (loaded by the core
+   * at boot, so a write is seen from the next request on, never in the same one). Never
    * conf_update_param() of a string, escaped by hand or not.
    */
   private static function writeStamp($version, $origin) {
@@ -188,7 +194,7 @@ class Lineage {
    * pages and in the core's activate(), where nothing has loaded jm-boot.php yet: it is
    * loaded here first, the one common a theme may require directly (it carries the election).
    *
-   * @return bool True when jm_conf_get() and jm_conf_set() are available.
+   * @return bool True when jm_conf_get() and jm_conf_set() are available (the write needs them).
    */
   private static function loadConfAccessors() {
     if (!function_exists('jm_conf_get') || !function_exists('jm_conf_set')) {
