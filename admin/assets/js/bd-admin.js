@@ -2,16 +2,18 @@
  * bd-admin.js: Bootstrap Darkroom admin panel, on the shared jm-* shell.
  * Strings: window.BDAdmin.strings (no interface text hard-coded here).
  *
- * Auto-inclusion mentions (minify.js only scans THIS file, and does not follow
- * dependencies): jm.createTabs, jm.createAccordion, jm.sectionColumns, jm.tooltip,
- * jm.Credits, jm.modal, jm.helpWip, jm.flash, jm.flashServerMessages,
+ * Auto-inclusion : minify.js scanne CE fichier, puis suit par fermeture transitive les
+ * primitives que le code des communes retenues appelle (piwigo_local#1562) — modale,
+ * préférence durable, sélecteur segmenté, traduction des codes d'erreur des communs
+ * (piwigo_local#1446)… n'ont pas à être nommées ici. Primitives consommées :
+ * jm.createTabs, jm.createAccordion, jm.sectionColumns, jm.tooltip,
+ * jm.Credits, jm.helpWip, jm.flash, jm.flashServerMessages,
  * jm.createDirtyTracker, jm.createFormSave, jm.formSaveButtonState, jm.ws,
  * jm.createDataActionRouter, jm.createCodeEditor, jm.createAccordionModeControl,
- * jm.createUiPref, jm.createSegmentedControl, jm.exportImport, jm.vendorAlert,
- * jm.confirmReset, jm.freeUpdate (confirmation card of
- * the Free update channel), jm.stubLicenseError
- * (transitive de jm.createFormSave : codes d'erreur des communs, piwigo_local#1446),
- * jm.richEditor (legal notice of the About page, #75; it depends on jm.modal, cited above).
+ * jm.exportImport, jm.vendorAlert, jm.confirmReset,
+ * jm.richEditor (mentions légales de la page À propos, #75).
+ * jm.freeUpdate — carte de confirmation du canal de mise à jour Free : se lie seule au
+ * chargement, aucun code ne l'appelle — cette mention la déclare au build.
  *
  * Saving posts to the theme's own admin page (BDAdmin.saveUrl), which
  * jm_ws_admin_page_dispatch() answers: a theme has no reliable ws.php method.
@@ -222,9 +224,6 @@
       form: form,
       target: saveButton
     }) : null;
-    // jm.formParams : sérialisation par défaut du formulaire dans le commun de save
-    // (piwigo_local#1558). Cette mention l'embarque dans ce fichier — l'auto-inclusion
-    // n'est pas transitive.
     return jm.createFormSave({
       form: form,
       btn: saveButton(),
