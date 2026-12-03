@@ -20,6 +20,8 @@
 // | Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, |
 // | USA.                                                                  |
 // +-----------------------------------------------------------------------+
+
+if (!defined('PHPWG_ROOT_PATH')) { die('Hacking attempt!'); }
 $lang['Enabled'] = 'Activé';
 $lang['Disabled'] = 'Désactivé';
 $lang['Color theme'] = 'Thème';

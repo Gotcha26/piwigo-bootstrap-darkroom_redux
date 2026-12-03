@@ -19,6 +19,7 @@ function bd_assert($c, $m) {
   }
 }
 
+define('PHPWG_ROOT_PATH', sys_get_temp_dir() . '/');   // the loaded files carry the direct-access guard
 require_once dirname(__DIR__) . '/include/assets.php';
 
 $prefix = 'themes/' . basename(dirname(__DIR__)) . '/';

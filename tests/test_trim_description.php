@@ -20,7 +20,9 @@ function bd_assert($c, $m) {
   }
 }
 
-// The class file has no top-level code: loading it needs nothing from Piwigo.
+// The class file has no top-level code: loading it needs nothing from Piwigo,
+// except the constant its direct-access guard reads.
+define('PHPWG_ROOT_PATH', sys_get_temp_dir() . '/');
 require_once dirname(__DIR__) . '/include/themecontroller.php';
 $trim = function ($html) { return \BootstrapDarkroom\ThemeController::trimEmptyParagraphs($html); };
 
