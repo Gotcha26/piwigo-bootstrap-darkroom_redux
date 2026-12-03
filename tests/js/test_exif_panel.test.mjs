@@ -65,6 +65,20 @@ test('summarize_aperture_prefix', () => {
   assert.equal(s[0].icon, 'camera-aperture');
 });
 
+test('summarize_aperture_already_prefixed', () => {
+  // format_exif_data (Easy Camera EXIF, among others) may already return "f/13".
+  assert.equal(P.summarize([row('FNumber', 'f/13')])[0].text, 'f/13');
+  assert.equal(P.summarize([row('FNumber', 'F/5.6')])[0].text, 'F/5.6');
+  assert.equal(P.summarize([row('FNumber', 'ƒ/8')])[0].text, 'ƒ/8');
+});
+
+test('summarize_aperture_computed_fallback', () => {
+  const s = P.summarize([row('COMPUTED;ApertureFNumber', 'f/13.0')]);
+  assert.equal(s[0].text, 'f/13.0');
+  assert.equal(s[0].slot, 'aperture');
+  assert.equal(P.summarize([row('FNumber', '13'), row('COMPUTED;ApertureFNumber', 'f/13.0')])[0].text, 'f/13');
+});
+
 test('summarize_order', () => {
   const s = P.summarize([row('Flash', 'no'), row('ISOSpeedRatings', '200'), row('Make', 'Canon')]);
   assert.deepEqual(s.map((e) => e.slot), ['camera', 'iso', 'flash']);
