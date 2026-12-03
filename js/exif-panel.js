@@ -15,7 +15,7 @@
   var SUMMARY_KEYS = {
     camera: ['Make', 'Model'],
     lens: ['UndefinedTag:0xA434', 'LensModel'],
-    aperture: ['FNumber'],
+    aperture: ['FNumber', 'COMPUTED;ApertureFNumber'],
     focal: ['FocalLength'],
     shutter: ['ExposureTime'],
     iso: ['ISOSpeedRatings'],
@@ -91,7 +91,8 @@
       if (slot === 'camera') {
         text = values.join(' ');
       } else if (slot === 'aperture') {
-        text = 'f/' + values[0];
+        // format_exif_data (Easy Camera EXIF, among others) may already return "f/13".
+        text = /^\s*[fƒ]\s*\//i.test(values[0]) ? values[0] : 'f/' + values[0];
       } else {
         text = values[0];
       }
