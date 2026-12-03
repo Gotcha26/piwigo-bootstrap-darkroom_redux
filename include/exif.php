@@ -1,7 +1,9 @@
 <?php
 namespace BootstrapDarkroom;
 
-if (!defined('PHPWG_ROOT_PATH')) { die('Hacking attempt!'); }
+if (!defined('PHPWG_ROOT_PATH')) {
+  die('Hacking attempt!');
+}
 
 /**
  * EXIF data of one image for the lightbox EXIF panel (#90).

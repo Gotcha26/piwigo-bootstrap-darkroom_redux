@@ -1,7 +1,9 @@
 <?php
 namespace BootstrapDarkroom;
 
-if (!defined('PHPWG_ROOT_PATH')) { die('Hacking attempt!'); }
+if (!defined('PHPWG_ROOT_PATH')) {
+  die('Hacking attempt!');
+}
 
 /**
  * Lineage: tells which build of the theme the installation last ran, and reacts

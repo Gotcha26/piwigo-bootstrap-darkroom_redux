@@ -1,7 +1,9 @@
 <?php
 namespace BootstrapDarkroom;
 
-if (!defined('PHPWG_ROOT_PATH')) { die('Hacking attempt!'); }
+if (!defined('PHPWG_ROOT_PATH')) {
+  die('Hacking attempt!');
+}
 
 require_once __DIR__ . '/about.php';
 require_once __DIR__ . '/skins.php';

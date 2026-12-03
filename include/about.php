@@ -1,7 +1,9 @@
 <?php
 namespace BootstrapDarkroom;
 
-if (!defined('PHPWG_ROOT_PATH')) { die('Hacking attempt!'); }
+if (!defined('PHPWG_ROOT_PATH')) {
+  die('Hacking attempt!');
+}
 
 /**
  * The About page (#75): its title, the webmaster's legal notice, the mention of

@@ -1,7 +1,9 @@
 <?php
 namespace BootstrapDarkroom;
 
-if (!defined('PHPWG_ROOT_PATH')) { die('Hacking attempt!'); }
+if (!defined('PHPWG_ROOT_PATH')) {
+  die('Hacking attempt!');
+}
 
 /**
  * Colour schemes of the skins (css/<skin>/), and the visitor's light / dark mode (#81).
