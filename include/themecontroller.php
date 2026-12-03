@@ -1,6 +1,8 @@
 <?php
 namespace BootstrapDarkroom;
 
+if (!defined('PHPWG_ROOT_PATH')) { die('Hacking attempt!'); }
+
 class ThemeController {
   private $config;
 

@@ -23,6 +23,7 @@ function bd_assert($c, $m) {
   }
 }
 
+define('PHPWG_ROOT_PATH', sys_get_temp_dir() . '/');   // the loaded files carry the direct-access guard
 $root = dirname(__DIR__);
 function bd_read($rel) {
   global $root;

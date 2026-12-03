@@ -1,6 +1,8 @@
 <?php
 namespace BootstrapDarkroom;
 
+if (!defined('PHPWG_ROOT_PATH')) { die('Hacking attempt!'); }
+
 /**
  * The About page (#75): its title, the webmaster's legal notice, the mention of
  * Piwigo, and the lineage of the theme in use.

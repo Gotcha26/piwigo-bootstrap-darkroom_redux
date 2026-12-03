@@ -14,6 +14,8 @@
  * already carries the mtime of every source) come out untouched.
  */
 
+if (!defined('PHPWG_ROOT_PATH')) { die('Hacking attempt!'); }
+
 if (!function_exists('bd_cache_bust_combined_css')) {
   /**
    * @param  string $href  URL built by the core, `?v<version>` included.

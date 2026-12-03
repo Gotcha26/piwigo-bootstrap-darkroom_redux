@@ -8,6 +8,8 @@ GitHub URI : https://github.com/Gotcha26/piwigo-bootstrap-darkroom_redux
 Author: Gotcha, Thomas Kuther
 Author URI: https://julien-moreau.fr
 */
+
+if (!defined('PHPWG_ROOT_PATH')) { die('Hacking attempt!'); }
 require_once(PHPWG_THEMES_PATH . 'bootstrap_darkroom/include/themecontroller.php');
 require_once(PHPWG_THEMES_PATH . 'bootstrap_darkroom/include/config.php');
 require_once(PHPWG_THEMES_PATH . 'bootstrap_darkroom/include/lineage.php');

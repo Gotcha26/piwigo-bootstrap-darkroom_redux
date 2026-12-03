@@ -37,6 +37,7 @@ function bd_assert($c, $m) {
 }
 
 require_once __DIR__ . '/_hub.php';
+define('PHPWG_ROOT_PATH', sys_get_temp_dir() . '/');   // the loaded files carry the direct-access guard
 require dirname(__DIR__) . '/include/lineage.php';
 
 use BootstrapDarkroom\Lineage;
