@@ -8,7 +8,7 @@
  * (piwigo_local#1446)… n'ont pas à être nommées ici. Primitives consommées :
  * jm.createTabs, jm.createAccordion, jm.sectionColumns, jm.tooltip,
  * jm.Credits, jm.helpWip, jm.flash, jm.flashServerMessages,
- * jm.createDirtyTracker, jm.createFormSave, jm.formSaveButtonState, jm.ws,
+ * jm.createDirtyTracker, jm.createFormSave, jm.ws,
  * jm.createDataActionRouter, jm.createCodeEditor, jm.createAccordionModeControl,
  * jm.exportImport, jm.vendorAlert, jm.confirmReset,
  * jm.richEditor (mentions légales de la page À propos, #75).
