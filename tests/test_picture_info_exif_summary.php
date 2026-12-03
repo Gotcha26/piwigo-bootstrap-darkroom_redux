@@ -23,8 +23,9 @@
  * Run: php tests/test_picture_info_exif_summary.php
  */
 
-const BD_EXIF_SMARTY_CORE =
-  'D:/Gotcha/Documents/DIY/GitHub/Piwigo/Piwigo/Piwigo/include/smarty/libs/Smarty.class.php';
+require_once __DIR__ . '/_hub.php';
+jm_test_hub('workspace.php');   // jm_test_core_root()
+define('BD_EXIF_SMARTY_CORE', jm_test_core_root() . '/include/smarty/libs/Smarty.class.php');
 
 $fail = 0;
 function bd_assert($c, $m) {
