@@ -166,6 +166,11 @@ A child theme does not override `about.tpl`: it declares what it brings, and Boo
 
 Plugins can add rows to the photo information panel through the `PLUGIN_PICTURE_INFO` template variable: a list of `{id, label, value}`. `label` is plain text, escaped by the theme; `value` is HTML rendered as is, so the plugin is responsible for it being safe. Rows come right after "Posted on" (`#datepost`) in the three variants (cards, sidebar, tabs), and nothing is rendered when the variable is empty. A child theme that overrides a `picture_info_*.tpl` template must keep the `PLUGIN_PICTURE_INFO` loop.
 
+**Hooking into the slideshow (since 0.4.0).** Two public entry points, so a child theme never has to wrap `window.PhotoSwipe` or `BdExifPanel.attach`:
+
+- The `bd.photoswipe.init` event is triggered on `document`, once per PhotoSwipe instance, right after its `init()` (album pages and photo pages alike), with the instance as argument: `$(document).on('bd.photoswipe.init', function (event, photoSwipe) { … })`. The items carry `item.imageId`.
+- `BdExifPanel.fetch(imageId)` returns a promise resolved with the `result` of the `bd.images.getExif` method (`{image_id, title, fields: [{key, label, value}]}`). It shares the EXIF panel's per-photo cache: the panel and a child theme's caption cost one request per photo, and a failed request is evicted so the next call retries. The promise is rejected when jQuery or the web-service URL (the `data-ws` of `#pswp-exif`) is missing, or when the request fails.
+
 ## License
 
 Apache License 2.0 — see [`LICENSE.txt`](LICENSE.txt). The original copyright notices are kept.

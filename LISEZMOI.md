@@ -163,6 +163,11 @@ Les composants tiers et leurs licences sont listés dans le panneau d'administra
 
 Les plugins peuvent ajouter des lignes au panneau d'informations d'une photo par la variable de gabarit `PLUGIN_PICTURE_INFO` : une liste de `{id, label, value}`. `label` est du texte brut, échappé par le thème ; `value` est du HTML rendu tel quel, c'est donc au plugin de le garantir sûr. Les lignes viennent juste après « Ajoutée le » (`#datepost`) dans les trois variantes (cartes, barre latérale, onglets), et rien n'est rendu si la variable est vide. Un thème enfant qui surcharge un gabarit `picture_info_*.tpl` doit reprendre la boucle `PLUGIN_PICTURE_INFO`.
 
+**S'accrocher au diaporama (depuis la 0.4.0).** Deux points d'entrée publics, pour qu'un thème enfant n'ait jamais à envelopper `window.PhotoSwipe` ni `BdExifPanel.attach` :
+
+- L'événement `bd.photoswipe.init` est déclenché sur `document`, une fois par instance de PhotoSwipe, juste après son `init()` (pages d'album comme pages de photo), avec l'instance en argument : `$(document).on('bd.photoswipe.init', function (event, photoSwipe) { … })`. Les éléments portent `item.imageId`.
+- `BdExifPanel.fetch(imageId)` rend une promesse résolue avec le `result` de la méthode `bd.images.getExif` (`{image_id, title, fields: [{key, label, value}]}`). Elle partage le cache par photo du volet EXIF : le volet et la légende d'un thème enfant ne coûtent qu'une requête par photo, et une requête échouée est évincée pour que l'appel suivant réessaie. La promesse est rejetée si jQuery ou l'URL du service (le `data-ws` de `#pswp-exif`) manque, ou si la requête échoue.
+
 ## Licence
 
 Apache License 2.0 — voir [`LICENSE.txt`](LICENSE.txt). Les mentions de copyright d'origine sont conservées.
