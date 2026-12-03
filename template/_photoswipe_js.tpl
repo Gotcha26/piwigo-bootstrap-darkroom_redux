@@ -197,6 +197,9 @@ function startPhotoSwipe(idx) {
 
         BdExifPanel.attach(photoSwipe);
 
+        {* Public contract for child themes (#111): once per instance, after init(). *}
+        $(document).trigger('bd.photoswipe.init', [photoSwipe]);
+
         detectVideo(photoSwipe);
 
         photoSwipe.listen('initialZoomInEnd', function() {

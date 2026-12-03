@@ -3,6 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import vm from 'node:vm';
+import fs from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const P = require('../../js/exif-panel.js');
@@ -70,4 +72,91 @@ test('summarize_order', () => {
 
 test('summarize_empty', () => {
   assert.deepEqual(P.summarize([]), []);
+});
+
+// --- BdExifPanel.fetch (#111): public, cached EXIF read for child themes ---
+// The script is evaluated in a sandbox with a `window`, so that it reads
+// jQuery and the DOM the way it does in a browser.
+const SRC = fs.readFileSync(new URL('../../js/exif-panel.js', import.meta.url), 'utf8');
+
+// Minimal jQuery 1.x promise: then() chains, fail() observes a rejection.
+function jqPromise(p) {
+  return {
+    then: (ok, ko) => jqPromise(p.then(ok, ko)),
+    fail: (f) => { p.catch(f); return jqPromise(p); }
+  };
+}
+
+function load({ ws = 'gallery/ws.php', withJq = true, answers = [] } = {}) {
+  const calls = [];
+  const $ = {
+    ajax(opts) {
+      calls.push(opts);
+      const a = answers.length ? answers.shift() : { stat: 'ok', result: { image_id: String(opts.data.image_id), fields: [] } };
+      return jqPromise(a instanceof Error ? Promise.reject(a) : Promise.resolve(a));
+    },
+    Deferred() {
+      return { reject: () => ({ promise: () => jqPromise(Promise.reject(new Error('rejected'))) }) };
+    }
+  };
+  const panel = ws === null ? null : { getAttribute: (n) => (n === 'data-ws' ? ws : null) };
+  const win = { document: { getElementById: (id) => (id === 'pswp-exif' ? panel : null) } };
+  if (withJq) {
+    win.jQuery = $;
+  }
+  vm.runInNewContext(SRC, { window: win, Promise });
+  return { api: win.BdExifPanel, calls, win };
+}
+
+test('fetch_exported', () => {
+  assert.equal(typeof load().api.fetch, 'function');
+  assert.equal(typeof P.fetch, 'function');
+});
+
+test('fetch_resolves_with_result_and_reads_data_ws', async () => {
+  const { api, calls } = load();
+  const r = await api.fetch(12);
+  assert.equal(r.image_id, '12');
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, 'gallery/ws.php');
+  assert.equal(calls[0].data.method, 'bd.images.getExif');
+  assert.equal(calls[0].data.image_id, '12');
+});
+
+test('fetch_shares_the_cache', async () => {
+  const { api, calls } = load();
+  await api.fetch(7);
+  await api.fetch('7');
+  await api.fetch(7);
+  assert.equal(calls.length, 1);
+  await api.fetch(8);
+  assert.equal(calls.length, 2);
+});
+
+test('fetch_evicts_a_failure', async () => {
+  const { api, calls } = load({ answers: [new Error('network')] });
+  await assert.rejects(api.fetch(3));
+  const r = await api.fetch(3);
+  assert.equal(calls.length, 2);
+  assert.equal(r.image_id, '3');
+});
+
+test('fetch_evicts_a_non_ok_answer', async () => {
+  const { api, calls } = load({ answers: [{ stat: 'fail' }] });
+  await assert.rejects(api.fetch(4));
+  await api.fetch(4);
+  assert.equal(calls.length, 2);
+});
+
+test('fetch_rejects_without_jquery', async () => {
+  const { api } = load({ withJq: false });
+  await assert.rejects(api.fetch(1));
+});
+
+test('fetch_rejects_without_url', async () => {
+  const none = load({ ws: null });
+  await assert.rejects(none.api.fetch(1));
+  const empty = load({ ws: '' });
+  await assert.rejects(empty.api.fetch(1));
+  assert.equal(none.calls.length + empty.calls.length, 0);
 });

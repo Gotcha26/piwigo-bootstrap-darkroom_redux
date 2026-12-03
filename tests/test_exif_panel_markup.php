@@ -99,6 +99,13 @@ bd_assert(substr_count($js, "imageId: \$(this).data('image-id')") === 2, 'items 
 $init = strpos($js, 'photoSwipe.init();');
 $attach = strpos($js, 'BdExifPanel.attach(photoSwipe);');
 bd_assert($init !== false && $attach !== false && $attach > $init, 'panel attached after photoSwipe.init()');
+// Public contract for child themes (#111): one event per instance, right after init().
+$hook = "\$(document).trigger('bd.photoswipe.init', [photoSwipe]);";
+bd_assert(substr_count($js, 'bd.photoswipe.init') === 1, 'bd.photoswipe.init triggered exactly once in the template');
+bd_assert(substr_count($js, $hook) === 1, 'event triggered on document with the instance as argument');
+$hookAt = strpos($js, $hook);
+bd_assert($init !== false && $hookAt !== false && $hookAt > $init, 'bd.photoswipe.init triggered after photoSwipe.init()');
+bd_assert(substr_count($js, 'photoSwipe.init();') === 1, 'a single photoSwipe.init() per template');
 bd_assert(strpos($js, "path='themes/bootstrap_darkroom/js/exif-panel.js'") !== false || strpos($js, 'path="themes/bootstrap_darkroom/js/exif-panel.js"') !== false, 'exif-panel.js combined');
 bd_assert(preg_match('/\{footer_script[^}]*require=["\']bd\.exif-panel["\']/', $js) === 1, 'footer script requires bd.exif-panel');
 

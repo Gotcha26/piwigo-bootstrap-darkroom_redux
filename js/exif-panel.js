@@ -123,6 +123,28 @@
   }
 
   /**
+   * Public read of the EXIF of one photo, for child themes (#111): same
+   * request and same per-photo cache as the panel, so the panel and a child
+   * theme's caption cost one request per photo. The web-service URL is the
+   * panel's data-ws, which sits in the page whether the panel is open or not.
+   *
+   * @param {number|string} imageId
+   * @return {Promise} resolved with the `result` of bd.images.getExif
+   *   ({image_id, title, fields}); rejected when jQuery or the URL is missing,
+   *   or when the request fails.
+   */
+  function fetchPublic(imageId) {
+    var $ = root.jQuery;
+    var panel = root.document && root.document.getElementById('pswp-exif');
+    var ws = panel && panel.getAttribute ? panel.getAttribute('data-ws') : null;
+    if (!$ || !ws) {
+      return Promise.reject(new Error('BdExifPanel.fetch: jQuery or the web-service URL is missing'));
+    }
+    // A native promise: jQuery 1.x promises have no catch().
+    return Promise.resolve(fetchExif($, ws, String(imageId)));
+  }
+
+  /**
    * Binds the panel (#pswp-exif, _photoswipe_div.tpl) to one PhotoSwipe
    * instance, right after its init(). Cleans itself up on the instance's destroy.
    */
@@ -268,7 +290,8 @@
     SUMMARY_KEYS: SUMMARY_KEYS,
     keyAction: keyAction,
     summarize: summarize,
-    attach: attach
+    attach: attach,
+    fetch: fetchPublic
   };
 
   root.BdExifPanel = api;
