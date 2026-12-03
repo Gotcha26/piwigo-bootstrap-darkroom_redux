@@ -57,8 +57,8 @@
                   </div>
                   {/if}
                   {if is_array($metadata.0.lines) && (array_key_exists("{$exif_focal_length}", $metadata.0.lines))}
-                  <div class="col-6 col-sm-4">
-                    <span class="camera-focal-length fa-2x pr-2" title="{$exif_focal_length}"></span> {$metadata.0.lines[{$exif_focal_length}]}
+                  <div class="col-6 col-sm-4 d-flex align-items-start">
+                    <span class="camera-focal-length fa-2x pr-2 flex-shrink-0" title="{$exif_focal_length}"></span><div class="bd-exif-value pl-1">{$metadata.0.lines[{$exif_focal_length}]|regex_replace:'/\s*(\([^()]*\))\s*$/u':'<small class="d-block text-nowrap">$1</small>'}</div>
                   </div>
                   {/if}
                   {if is_array($metadata.0.lines) && (array_key_exists("{$exif_exposure_time}", $metadata.0.lines))}
@@ -77,8 +77,8 @@
                   </div>
                   {/if}
                   {if is_array($metadata.0.lines) && (array_key_exists("{$exif_flash}", $metadata.0.lines))}
-                  <div class="col-6 col-sm-4">
-                    <span class="camera-flash fa-2x pr-2 float-left h-100" title="{$exif_flash}"></span><div> {$metadata.0.lines[{$exif_flash}]}</div>
+                  <div class="col-6 col-sm-4 d-flex align-items-start">
+                    <span class="camera-flash fa-2x pr-2 flex-shrink-0" title="{$exif_flash}"></span><div class="bd-exif-value pl-1">{$metadata.0.lines[{$exif_flash}]}</div>
                   </div>
                   {/if}
                 </div>

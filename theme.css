@@ -942,6 +942,13 @@ i.video-indicator {
   color: #fff;
 }
 
+/* EXIF card, values that may wrap (focal length, flash): the first line sits where a
+   one-line neighbour does, centred on the icon (2em font x 1.5 line height = 3em tall,
+   minus the 1.5em line, halved). */
+.bd-exif-value {
+  padding-top: .75em;
+}
+
 /* Aperture icon (PhotographyIcons): EXIF, not a second "i" next to the
    lightbox's details button. */
 .pswp-exif__toggle .camera-aperture {

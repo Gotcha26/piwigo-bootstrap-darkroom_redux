@@ -50,6 +50,24 @@ bd_assert($bd_cards_src !== false && strpos($bd_cards_src, "{include file='pictu
 bd_assert($bd_cards_src !== false && strpos($bd_cards_src, 'id="card-metadata"') === false,
   '#107: picture_info_cards.tpl no longer holds an inline copy of the card');
 
+// A long focal length ("100 mm (Eq. 162 mm)") or flash mode wraps: each has its own block
+// beside the icon in a flex cell, so that no line runs back under it (a float does as soon
+// as the text outgrows it).
+foreach (array('camera-focal-length', 'camera-flash') as $bd_icon) {
+  bd_assert($bd_exif_src !== false
+    && preg_match('~d-flex align-items-start">\s*<span class="' . $bd_icon
+      . '[^>]*></span><div class="bd-exif-value[^>]*>\{\$metadata\.0\.lines~', $bd_exif_src) === 1,
+    "$bd_icon: value sits in its own block beside the icon");
+}
+
+// Both labels of the toggle button are theme strings: neither the core nor a plugin has them.
+foreach (array('en_UK', 'fr_FR') as $bd_code) {
+  $bd_lang_src = (string) @file_get_contents(dirname(__DIR__) . "/language/$bd_code/theme.lang.php");
+  foreach (array('Show EXIF data', 'Hide EXIF data') as $bd_key) {
+    bd_assert(strpos($bd_lang_src, "\$lang['$bd_key']") !== false, "$bd_code translates '$bd_key'");
+  }
+}
+
 if (!is_readable(dirname(__DIR__) . '/template/picture_info_cards.tpl') || !is_readable(BD_EXIF_SMARTY_CORE)) {
   if ($fail > 0) {
     exit(1);
@@ -171,6 +189,16 @@ try {
     bd_assert(strpos($h, '> ' . $ap) !== false && stripos($h, 'f/f/') === false,
       "3: already-prefixed '$ap' is not prefixed again");
   }
+
+  // A 35 mm equivalent, in parentheses after the focal length, gets its own smaller line.
+  $r = $raw;
+  $r['FocalLength'] = '100 mm (Éq. ≈ 162 mm)';
+  $h = bd_exif_render($root . '/c5', array(), $r);
+  bd_assert(strpos($h, '>100 mm<small class="d-block text-nowrap">(Éq. ≈ 162 mm)</small></div>') !== false,
+    '4: the equivalent focal length is on its own smaller line');
+  $h = bd_exif_render($root . '/c6', array(), $raw);
+  bd_assert(strpos($h, '>50 mm</div>') !== false && strpos($h, '<small class="d-block') === false,
+    '4: a focal length without equivalent is left as is');
 
   // Non-regression - exif_view active, labels provided by it.
   $l = $lines_translated;
