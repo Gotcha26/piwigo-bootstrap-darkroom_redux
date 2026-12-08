@@ -126,3 +126,7 @@ admin/assets/js/*.min.js
 # Claude Code worktrees (EnterWorktree tool): full checkouts INSIDE the repo,
 # same risk (GIT-CONVENTIONS.md, minimal mandatory .gitignore).
 .claude/worktrees/
+
+# ====== devtools launcher ======
+# Workstation file: hard-codes the toolkit path (piwigo-devtools-setup skill).
+/devtools.bat
