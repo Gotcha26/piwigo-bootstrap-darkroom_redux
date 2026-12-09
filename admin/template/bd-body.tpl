@@ -91,24 +91,26 @@
         </div>
       </div>
     </div>
-    {* Derived from the variant by bd-admin.js, as before: one set per skin field. *}
-    <input type="hidden" name="navbar_main_style" value="{$theme_config->navbar_main_style|escape:'html'}">
-    <input type="hidden" name="navbar_main_bg" value="{$theme_config->navbar_main_bg|escape:'html'}">
-    <input type="hidden" name="navbar_contextual_style" value="{$theme_config->navbar_contextual_style|escape:'html'}">
-    <input type="hidden" name="navbar_contextual_bg" value="{$theme_config->navbar_contextual_bg|escape:'html'}">
-    <input type="hidden" name="navbar_main_style_light" value="{$theme_config->navbar_main_style_light|escape:'html'}">
-    <input type="hidden" name="navbar_main_bg_light" value="{$theme_config->navbar_main_bg_light|escape:'html'}">
-    <input type="hidden" name="navbar_contextual_style_light" value="{$theme_config->navbar_contextual_style_light|escape:'html'}">
-    <input type="hidden" name="navbar_contextual_bg_light" value="{$theme_config->navbar_contextual_bg_light|escape:'html'}">
-    <input type="hidden" name="navbar_main_style_dark" value="{$theme_config->navbar_main_style_dark|escape:'html'}">
-    <input type="hidden" name="navbar_main_bg_dark" value="{$theme_config->navbar_main_bg_dark|escape:'html'}">
-    <input type="hidden" name="navbar_contextual_style_dark" value="{$theme_config->navbar_contextual_style_dark|escape:'html'}">
-    <input type="hidden" name="navbar_contextual_bg_dark" value="{$theme_config->navbar_contextual_bg_dark|escape:'html'}">
-    {* No control left for these two: carried as is, so that a save does not reset them. *}
-    <input type="hidden" name="bootswatch_theme" value="{$theme_config->bootswatch_theme|escape:'html'}">
-    <input type="hidden" name="material_color" value="{$theme_config->material_color|escape:'html'}">
   </div>
 </section>
+
+{* Outside the section body: anything after the last row, even invisible, keeps its separator. *}
+{* Derived from the variant by bd-admin.js, as before: one set per skin field. *}
+<input type="hidden" name="navbar_main_style" value="{$theme_config->navbar_main_style|escape:'html'}">
+<input type="hidden" name="navbar_main_bg" value="{$theme_config->navbar_main_bg|escape:'html'}">
+<input type="hidden" name="navbar_contextual_style" value="{$theme_config->navbar_contextual_style|escape:'html'}">
+<input type="hidden" name="navbar_contextual_bg" value="{$theme_config->navbar_contextual_bg|escape:'html'}">
+<input type="hidden" name="navbar_main_style_light" value="{$theme_config->navbar_main_style_light|escape:'html'}">
+<input type="hidden" name="navbar_main_bg_light" value="{$theme_config->navbar_main_bg_light|escape:'html'}">
+<input type="hidden" name="navbar_contextual_style_light" value="{$theme_config->navbar_contextual_style_light|escape:'html'}">
+<input type="hidden" name="navbar_contextual_bg_light" value="{$theme_config->navbar_contextual_bg_light|escape:'html'}">
+<input type="hidden" name="navbar_main_style_dark" value="{$theme_config->navbar_main_style_dark|escape:'html'}">
+<input type="hidden" name="navbar_main_bg_dark" value="{$theme_config->navbar_main_bg_dark|escape:'html'}">
+<input type="hidden" name="navbar_contextual_style_dark" value="{$theme_config->navbar_contextual_style_dark|escape:'html'}">
+<input type="hidden" name="navbar_contextual_bg_dark" value="{$theme_config->navbar_contextual_bg_dark|escape:'html'}">
+{* No control left for these two: carried as is, so that a save does not reset them. *}
+<input type="hidden" name="bootswatch_theme" value="{$theme_config->bootswatch_theme|escape:'html'}">
+<input type="hidden" name="material_color" value="{$theme_config->material_color|escape:'html'}">
 
 <section class="jm-section" data-section-id="bd-layout" data-accordion-group="bd-appearance">
   {include file=$JM_SECTION_HEADER_PARTIAL title='bd_section_layout'|@translate icon_glyph='&#9638;&#65038;' expanded=false}
@@ -397,9 +399,11 @@
       </div>
       <div class="jm-field-controls"><a class="jm-btn jm-btn--icon-external" href="{$BD_ABOUT_URL|escape:'html'}" target="_blank" rel="noopener">{'bd_about_preview'|@translate}</a></div>
     </div>
-    {if isset($JM_RICH_EDITOR_PARTIAL)}{include file=$JM_RICH_EDITOR_PARTIAL}{/if}
   </div>
 </section>
+
+{* Outside the section body: anything after the last row, even invisible, keeps its separator. *}
+{if isset($JM_RICH_EDITOR_PARTIAL)}{include file=$JM_RICH_EDITOR_PARTIAL}{/if}
 
 <section class="jm-section" data-section-id="bd-css" data-accordion-group="bd-appearance">
   {include file=$JM_SECTION_HEADER_PARTIAL title='bd_section_css'|@translate icon_glyph='&#10100;&#10101;' expanded=false}
