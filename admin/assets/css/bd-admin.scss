@@ -11,6 +11,9 @@
 
 @use 'plugin-icon' as *;
 @use 'plugin-icon-glyphs' as *;
+// The core's #errors/#infos/#warnings boxes, styled in CSS (SERVER-MESSAGES.md). Here, not in
+// bd-common.scss: those classes also exist on public pages.
+@use 'server-messages';
 
 .jm-plugin-icon--bd {
   @include jm-plugin-icon-glyph('bd');

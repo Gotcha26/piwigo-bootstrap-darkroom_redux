@@ -7,7 +7,7 @@
  * préférence durable, sélecteur segmenté, traduction des codes d'erreur des communs
  * (piwigo_local#1446)… n'ont pas à être nommées ici. Primitives consommées :
  * jm.createTabs, jm.createAccordion, jm.sectionColumns, jm.tooltip,
- * jm.Credits, jm.helpWip, jm.flash, jm.flashServerMessages,
+ * jm.Credits, jm.helpWip, jm.flash,
  * jm.createDirtyTracker, jm.createFormSave, jm.ws,
  * jm.createDataActionRouter, jm.createCodeEditor, jm.createAccordionModeControl,
  * jm.exportImport, jm.vendorAlert, jm.confirmReset,
@@ -318,9 +318,7 @@
     if (jm.tooltip) jm.tooltip();
     if (jm.Credits) jm.Credits.init();
     if (jm.helpWip) jm.helpWip();
-    // Server-rendered boxes only (the AJAX saves flash on their own). The notice of a
-    // build taken over in place is a full sentence: the common computes its duration from its length.
-    if (jm.flashServerMessages) jm.flashServerMessages();
+    // The core's server-rendered boxes stay in place, styled by bd-admin.scss (SERVER-MESSAGES.md).
 
     var form = document.getElementById('bd-settings-form');
     if (!form) return;
