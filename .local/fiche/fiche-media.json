@@ -1,0 +1,42 @@
+{
+  "produit": "bootstrap-darkroom",
+  "extension": "bootstrap-darkroom_redux",
+  "screenshots": [
+    {"image": "screenshots/01-diaporama-exif.webp", "video": "screenshots/01-diaporama-exif.webm",
+     "legende": {"fr": "Un diaporama plein écran, avec les données de prise de vue d'une simple touche", "en": "A full-screen slideshow, with shooting data one keypress away"},
+     "galerie": "galerie.julien-moreau.fr",
+     "recette": "Visiteur anonyme, page photo 853 (album 27), clic sur l'image = PhotoSwipe, touche i = panneau EXIF. Thème enfant BC-BG actif, le diaporama et le panneau EXIF sont ceux du parent."},
+    {"image": "screenshots/02-clair-fonce.webp", "video": "screenshots/02-clair-fonce.webm",
+     "legende": {"fr": "Clair ou foncé : le visiteur bascule d'un bouton lune / soleil", "en": "Light or dark: visitors switch with a moon / sun button"},
+     "galerie": "galerie.clubphoto-pierrelattin.fr",
+     "recette": "Accueil anonyme, mode foncé puis clic sur le bouton de bascule (mode clair). Le 2e album (portraits de membres) est masqué dans la page avant capture. Avant/après en fondu. Thème enfant BC-BG actif."},
+    {"image": "screenshots/03-styles-couleurs.webp", "video": "screenshots/03-styles-couleurs.webm",
+     "legende": {"fr": "Plus de 30 styles, choisis dans une grille de vignettes", "en": "30+ colour styles, picked from a grid of thumbnails"},
+     "galerie": "galerie.julien-moreau.fr",
+     "recette": "Admin > Thèmes > Bootstrap Darkroom, onglet Apparence, section Couleur et style, grille du thème clair (Material). Vidéo : survol des vignettes et défilement, sans clic."},
+    {"image": "screenshots/04-reglages-onglets.webp", "video": "screenshots/04-reglages-onglets.webm",
+     "legende": {"fr": "Un vrai panneau de réglages à onglets, sans toucher aux fichiers du thème", "en": "A real tabbed settings panel, no theme file to edit"},
+     "galerie": "galerie.julien-moreau.fr",
+     "recette": "Admin > Thèmes > Bootstrap Darkroom, onglet Apparence, section Page photo dépliée. Vidéo : navigation Composants / Réseaux sociaux / Apparence (UI seule, aucun enregistrement). La section CSS personnalisée n'est volontairement pas montrée (code propre à la galerie)."},
+    {"image": "screenshots/05-adaptatif.webp", "video": "screenshots/05-adaptatif.webm",
+     "legende": {"fr": "Ordinateur, tablette ou téléphone : la page photo s'adapte à l'écran", "en": "Desktop, tablet or phone: the photo page adapts to the screen"},
+     "galerie": "galerie.julien-moreau.fr",
+     "recette": "Page photo 853 en 1440x810 puis 390x844, assemblées par ImageMagick sur fond uni. Poster = bureau seul, vidéo = fondu vers l'assemblage. Thème enfant BC-BG actif."}
+  ],
+  "features": [
+    {"feature_id": 119, "titre_fr": "Plus de 30 styles de couleurs", "image": "features/119-styles.webp", "video": "features/119-styles.webm",
+     "galerie": "galerie.julien-moreau.fr", "recette": "Voir screenshot 03."},
+    {"feature_id": 120, "titre_fr": "Une bascule clair / foncé pour les visiteurs", "image": "features/120-clair-fonce.webp", "video": "features/120-clair-fonce.webm",
+     "galerie": "galerie.clubphoto-pierrelattin.fr", "recette": "Voir screenshot 02."},
+    {"feature_id": 121, "titre_fr": "Un diaporama plein écran", "image": "features/121-diaporama.webp", "video": "features/121-diaporama.webm",
+     "galerie": "galerie.julien-moreau.fr", "recette": "Voir screenshot 01 ; la vidéo ouvre PhotoSwipe, affiche puis ferme le panneau EXIF (i), passe à la photo suivante."},
+    {"feature_id": 122, "titre_fr": "Entièrement adaptatif", "image": "features/122-adaptatif.webp", "video": "features/122-adaptatif.webm",
+     "galerie": "galerie.julien-moreau.fr", "recette": "Voir screenshot 05."},
+    {"feature_id": 123, "titre_fr": "Une personnalisation qui survit aux mises à jour", "image": "features/123-reglages.webp", "video": "features/123-reglages.webm",
+     "galerie": "galerie.julien-moreau.fr", "recette": "Voir screenshot 04 ; le panneau de réglages à onglets est illustré, l'éditeur CSS et les surcharges hors dossier ne sont pas montrés."}
+  ],
+  "non_illustrees": [
+    {"feature_id": 124, "titre_fr": "Aucune requête vers un tiers", "raison": "Propriété invisible (polices et avatars servis en local, aucune écriture en base à l'affichage) : rien à montrer à l'écran."}
+  ],
+  "a_preparer": []
+}
