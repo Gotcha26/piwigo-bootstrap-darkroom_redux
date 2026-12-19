@@ -56,7 +56,6 @@ $cases = array(
   array('nothing at all (fresh install)',   bd_ev(null, false, null, '0.1.0'),                         'fresh',               false, true),
   array('original swapped in place',        bd_ev(null, true, '16.e', '0.1.0'),                        'adopted_original',    true,  true),
   array('original, never configured',       bd_ev(null, false, '16.e', '0.1.0'),                       'adopted_original',    true,  true),
-  array('previous redux format',            bd_ev(null, true, '16.d-redux.1', '0.1.0'),                'adopted_redux_legacy', true, true),
   array('row already at the files version', bd_ev(null, true, '0.1.0', '0.1.0'),                       'current',             false, true),
   array('unstamped redux, newer files',     bd_ev(null, true, '0.1.0', '0.2.0'),                       'upgraded',            true,  true),
   array('settings left, no themes row',     bd_ev(null, true, null, '0.1.0'),                          'adopted_unknown',     true,  true),

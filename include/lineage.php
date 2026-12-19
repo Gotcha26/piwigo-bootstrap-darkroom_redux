@@ -60,9 +60,6 @@ class Lineage {
     if ($db === null) {
       return $e['conf_present'] ? self::verdict('adopted_unknown', true, true) : self::verdict('fresh', false, true);
     }
-    if (preg_match('/-redux\./', $db)) {
-      return self::verdict('adopted_redux_legacy', true, true);
-    }
     if (preg_match('/^\d+\.[a-z]$/i', $db)) {
       return self::verdict('adopted_original', true, true);
     }
