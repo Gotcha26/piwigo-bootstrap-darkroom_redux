@@ -19,7 +19,7 @@ Première version publique de Bootstrap Darkroom (redux) : un thème Piwigo qui 
 **Une navigation pensée pour les images**
 
 - Un diaporama plein écran : lecture automatique, vidéo HTML5, et vignettes d'album qui peuvent l'ouvrir directement.
-- Les données de prise de vue dans le diaporama : la languette au bord droit fait glisser les données EXIF de la photo — boîtier, objectif et exposition d'un coup d'œil, puis tous les champs que la galerie affiche. L'ouvrir ne compte aucune visite.
+- Les données de prise de vue dans le diaporama : la touche `i` ou la languette au bord droit fait glisser les données EXIF de la photo — boîtier, objectif et exposition d'un coup d'œil, puis tous les champs que la galerie affiche. L'ouvrir ne compte aucune visite.
 - Un carrousel sur la page d'une photo pour passer à l'image suivante sans retourner à l'album.
 - Une mise en page adaptative : barres de navigation, carrousel, diaporama et vidéo s'ajustent à l'écran, et les images se chargent à la demande, à la taille adaptée à l'appareil.
 - Des plugins mieux accueillis : les boutons qu'ils ajoutent à la barre ne la cassent plus, et ils peuvent ajouter leurs propres lignes au panneau d'informations d'une photo.

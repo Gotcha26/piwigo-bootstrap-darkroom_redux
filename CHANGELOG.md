@@ -19,7 +19,7 @@ First public release of Bootstrap Darkroom (redux): a Piwigo theme that puts pho
 **Navigation designed for images**
 
 - A full-screen slideshow: autoplay, HTML5 video, and album thumbnails that can open it directly.
-- Shooting data in the slideshow: the tab on the right edge slides in the photo's EXIF data — camera, lens and exposure at a glance, then every field the gallery displays. Opening it does not count a visit.
+- Shooting data in the slideshow: the `i` key or the tab on the right edge slides in the photo's EXIF data — camera, lens and exposure at a glance, then every field the gallery displays. Opening it does not count a visit.
 - A carousel on a photo's page to move on to the next image without going back to the album.
 - An adaptive layout: navigation bars, carousel, slideshow and video fit the screen, and images load on demand, at the size suited to the device.
 - Better support for plugins: the buttons they add to the bar no longer break it, and they can add their own rows to a photo's information panel.
