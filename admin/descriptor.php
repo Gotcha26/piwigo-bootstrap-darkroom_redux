@@ -58,7 +58,7 @@ if (!function_exists('bd_admin_descriptor')) {
         // CodeMirror (Custom CSS editor) and CKEditor 5 (legal notice of the About
         // page, #75), both served by the shared asset store, never shipped.
         'components'   => array_merge(
-          array(array('group' => l10n('bd_credits_group_core')), 'piwigo'),
+          array(array('group' => l10n('bd_credits_group_core'))),
           $family('core'),
           array(array('group' => l10n('bd_credits_group_viewers'))),
           $family('viewers'),
