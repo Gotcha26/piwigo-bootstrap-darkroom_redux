@@ -12,8 +12,6 @@
  * jm.createDataActionRouter, jm.createCodeEditor, jm.createAccordionModeControl,
  * jm.exportImport, jm.vendorAlert, jm.confirmReset,
  * jm.richEditor (mentions légales de la page À propos, #75).
- * jm.freeUpdate — carte de confirmation du canal de mise à jour Free : se lie seule au
- * chargement, aucun code ne l'appelle — cette mention la déclare au build.
  *
  * Saving posts to the theme's own admin page (BDAdmin.saveUrl), which
  * jm_ws_admin_page_dispatch() answers: a theme has no reliable ws.php method.
