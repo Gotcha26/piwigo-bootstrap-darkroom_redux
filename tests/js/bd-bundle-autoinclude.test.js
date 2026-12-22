@@ -25,7 +25,7 @@ test('bd-admin.js livre les primitives de la page d\'administration du thème', 
     'jm-accordion-mode.js', 'jm-ui-pref.js', 'jm-segmented-control.js',    // accordéons (les deux derniers par dépendance)
     'jm-reset-confirm.js',                                                  // brique reset
     'jm-export-import.js',
-    'jm-vendor-alert.js', 'jm-free-update.js',                              // canal Free
+    'jm-vendor-alert.js',                                                   // third-party asset alert
     'jm-rich-editor.js',                                                    // mentions légales (BDR#75)
     'jm-code-editor.js',                                                    // CSS personnalisé
     'jm-credits.js', 'jm-modal.js',
@@ -34,4 +34,15 @@ test('bd-admin.js livre les primitives de la page d\'administration du thème', 
     assert.ok(livre.includes(primitive),
       `${primitive} doit être livré avec bd-admin.js : ${livre.join(', ')}`);
   }
+});
+
+// The Free channel only announces a version now (piwigo_local#2180): the confirmation card
+// script is no longer part of the bundle, and bd-admin.js no longer declares jm.freeUpdate.
+test('bd-admin.js no longer ships jm-free-update.js nor mentions jm.freeUpdate', () => {
+  const livre = noms('admin/assets/js/bd-admin.js');
+  assert.ok(livre.length > 5, `bundle read (anti-vacuity): ${livre.join(', ')}`);
+  assert.ok(!livre.includes('jm-free-update.js'),
+    `jm-free-update.js must not be delivered with bd-admin.js: ${livre.join(', ')}`);
+  const source = require('node:fs').readFileSync(path.join(PLUGIN, 'admin/assets/js/bd-admin.js'), 'utf8');
+  assert.ok(!source.includes('jm.freeUpdate'), 'bd-admin.js must not mention jm.freeUpdate');
 });
