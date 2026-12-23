@@ -2,6 +2,14 @@
 
 Notable changes to Bootstrap Darkroom (redux), release by release.
 
+## [1.1.0]
+
+This release brings Bootstrap Darkroom (redux) into compliance with the publication rules of the Piwigo extension catalog (PEM).
+
+### Changed
+
+- The theme still announces new versions but no longer installs them itself: the notice links to Piwigo's updates page, or to the product page.
+
 ## [1.0.0]
 
 First public release of Bootstrap Darkroom (redux): a Piwigo theme that puts photos first, with a dark style inspired by Lightroom, a full-screen slideshow and a layout adapted to phones, tablets and computers. An independent fork of Thomas Kuther's Bootstrap Darkroom, it takes the original's place without losing anything: the selected theme, settings, user preferences and child themes are all kept.

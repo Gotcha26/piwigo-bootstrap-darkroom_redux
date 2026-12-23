@@ -2,6 +2,14 @@
 
 Les changements notables de Bootstrap Darkroom (redux), version par version.
 
+## [1.1.0]
+
+Cette version met Bootstrap Darkroom (redux) en conformité avec les règles de publication du catalogue d'extensions de Piwigo (PEM).
+
+### Modifié
+
+- Le thème annonce toujours les nouvelles versions, mais ne les installe plus lui-même : l'annonce renvoie vers la page des mises à jour de Piwigo, ou vers la fiche du produit.
+
 ## [1.0.0]
 
 Première version publique de Bootstrap Darkroom (redux) : un thème Piwigo qui met les photos au premier plan, avec un style sombre inspiré de Lightroom, un diaporama plein écran et une mise en page adaptée au téléphone, à la tablette et à l'ordinateur. Fork autonome de Bootstrap Darkroom de Thomas Kuther, il reprend la place de l'original sans rien faire perdre : thème sélectionné, réglages, préférences des utilisateurs et thèmes enfants sont conservés.
