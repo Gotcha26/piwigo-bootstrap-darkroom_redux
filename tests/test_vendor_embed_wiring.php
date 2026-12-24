@@ -219,7 +219,7 @@ bd_assert($pos_editor !== false && preg_match('/(function_exists|is_callable)\(\
   'the editor call is bare: no function_exists(\'jm_rich_editor_...\')');
 bd_same(bd_call_arguments($admin, 'jm_rich_editor_assign'), array(), 'admin.inc.php no longer calls jm_rich_editor_assign()');
 bd_assert(preg_match('/@jm-rich-editor-regime commun\b[^\n]*\n(?:[^\n]*\n){0,3}\s*jm_rich_editor_assign_with\(/',
-    str_replace("\r\n", "\n", $raw('admin/admin.inc.php'))) === 1,
+  str_replace("\r\n", "\n", $raw('admin/admin.inc.php'))) === 1,
   'the "commun" regime tag sits in the four lines above the call');
 
 // ── 4. The configuration served ─────────────────────────────────────────────
