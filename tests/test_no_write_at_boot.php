@@ -112,7 +112,11 @@ foreach (array('darkroom', 'material', 'bootswatch') as $legacy) {
       $warns = true;
     }
   }
-  $cfg = (new ReflectionProperty($controller, 'config'))->getValue($controller);
+  $config_property = new ReflectionProperty($controller, 'config');
+  if (PHP_VERSION_ID < 80100) {
+    $config_property->setAccessible(true); // PHP 7.4 baseline; a no-op, and deprecated, from 8.1
+  }
+  $cfg = $config_property->getValue($controller);
   bd_assert($cfg->bootstrap_theme === 'bootstrap-darkroom', "legacy '$legacy': normalised in memory");
   bd_assert($warns, "legacy '$legacy': the upgrade notice is still registered");
 }
