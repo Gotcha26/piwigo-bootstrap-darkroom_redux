@@ -45,13 +45,11 @@ class bootstrap_darkroom_maintain extends ThemeMaintain {
   }
 
   public function activate($theme_version, &$errors = array()) {
-    $this->ensureVendorStore();
     $this->recordLineage();
   }
 
   public function deactivate() {
-    // Nothing to undo. Never purge local/jm-commons/ here: the asset store is
-    // shared with the fleet plugins.
+    // Nothing to undo: deactivation keeps the settings and the data folder.
   }
 
   /**
@@ -68,8 +66,8 @@ class bootstrap_darkroom_maintain extends ThemeMaintain {
    * - the data folder local/bootstrap_darkroom/ (custom CSS, legal notice).
    *
    * The original and the redux share the settings row: deleting either build deletes the
-   * settings of the other, a loss the decision accepts. Never touched: local/jm-commons/,
-   * the asset store shared with the fleet.
+   * settings of the other, a loss the decision accepts. Never touched: any other
+   * folder of local/.
    */
   public function delete() {
     if (jm_boot_require_one('jm-config-purge.php', $this->inc())
@@ -122,35 +120,16 @@ class bootstrap_darkroom_maintain extends ThemeMaintain {
 
   /**
    * Stamps the files version the installation now runs (issue #59). The core
-   * controls this path, so no guard of ours; fail-soft like the vendor store. The
-   * stamp is written by jm_conf_set(), which Lineage loads by election; it is read back
-   * in $conf by the next request (the write does not update $conf), never by an SQL read.
+   * controls this path, so no guard of ours; fail-soft: without the common that
+   * writes it, nothing is stamped. The stamp is written by jm_conf_set(), which Lineage
+   * loads by election; it is read back in $conf by the next request (the write does not
+   * update $conf), never by an SQL read.
    */
   private function recordLineage() {
     $lineage = $this->inc() . '/lineage.php';
     if (is_readable($lineage)) {
       require_once $lineage;
       \BootstrapDarkroom\Lineage::recordActivation(dirname(dirname(__FILE__)) . '/themeconf.inc.php');
-    }
-  }
-
-  /**
-   * Shared third-party asset store: installs, repairs or refreshes
-   * local/jm-commons/ (fonts served by the admin panel).
-   *
-   * Fail-soft: jm_vendor_ensure() never throws, it logs and returns false, so an
-   * activation never dies here. Loaded through jm_boot_require_one(), never a
-   * bare require: an extension left behind would otherwise impose its stale copy.
-   * Without an update() hook, a new revision of the store reaches a gallery when
-   * the theme is reactivated, or through any fleet plugin's own update().
-   */
-  private function ensureVendorStore() {
-    $inc = $this->inc();
-    if (jm_boot_require_one('jm-http.php', $inc)
-        && jm_boot_require_one('jm-vendor-pins.php', $inc)
-        && jm_boot_require_one('jm-vendor.php', $inc)
-        && function_exists('jm_vendor_ensure')) {
-      jm_vendor_ensure();
     }
   }
 }

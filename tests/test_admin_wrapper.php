@@ -13,7 +13,10 @@
  *     page assigns BD_WRAPPER_ID => BD_ID (a bare constant) and JM_ADMIN_THEME; BD_THEME is gone;
  *  3. no literal 'bd-admin' id is left in the script, the stylesheet or the templates (the CSS/JS selectors
  *     follow the id: the stylesheet is anchored on the installed folder's name, the script on wrapperId);
- *  4. the template hands wrapperId to the script, which reads it.
+ *  4. the template hands wrapperId to the script, which reads it;
+ *  5. admin.inc.php loads jm-icons.php and assigns the status glyphs the shared templates read: JM_ICONS
+ *     (jm-free-update-banner.tpl) and JM_ICONS_JSON (data-jm-icons of jm-admin-shell.tpl). Injecting the
+ *     common only drops the file; unassigned, the templates silently fall back to their defaults.
  *
  * Run: php tests/test_admin_wrapper.php
  */
@@ -63,6 +66,19 @@ bd_assert(preg_match('/\'BD_WRAPPER_ID\'\s*=>\s*BD_ID\s*,/', $code) === 1,
   'admin.inc.php: BD_WRAPPER_ID is assigned the bare constant BD_ID');
 bd_assert(preg_match('/\'JM_ADMIN_THEME\'\s*=>\s*\$bd_theme/', $code) === 1 && strpos($code, "'BD_THEME'") === false,
   'admin.inc.php: assigns JM_ADMIN_THEME (this page does not go through jm_assign_header()), no BD_THEME');
+
+// Status glyphs: loaded, then assigned, then rendered.
+$pos_load   = strpos($code, "bd_admin_require('jm-icons.php'");
+$pos_icons  = preg_match('/\'JM_ICONS\'\s*=>\s*jm_icons_table\(\)/', $code, $m, PREG_OFFSET_CAPTURE) ? $m[0][1] : false;
+$pos_json   = preg_match('/\'JM_ICONS_JSON\'\s*=>\s*jm_icons_json\(\)/', $code, $m, PREG_OFFSET_CAPTURE) ? $m[0][1] : false;
+$pos_render = strpos($code, 'set_filenames(');
+bd_assert($pos_load !== false, 'admin.inc.php: loads jm-icons.php through bd_admin_require()');
+bd_assert($pos_icons !== false && $pos_load !== false && $pos_load < $pos_icons && $pos_icons < $pos_render,
+  'admin.inc.php: assigns JM_ICONS after loading the common, before the render');
+bd_assert($pos_json !== false && $pos_load !== false && $pos_load < $pos_json && $pos_json < $pos_render,
+  'admin.inc.php: assigns JM_ICONS_JSON after loading the common, before the render');
+bd_assert(preg_match('/if \(function_exists\(\'jm_icons_table\'\)\) \{[^}]*\'JM_ICONS\'[^}]*\'JM_ICONS_JSON\'/', $code) === 1,
+  'admin.inc.php: both are assigned under function_exists(), the page still renders without the common');
 
 // The folder name of the theme is what the constant yields once installed.
 bd_assert(basename(dirname($root . '/admin/admin.inc.php', 2)) === basename($root),

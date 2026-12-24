@@ -10,8 +10,12 @@ defined('PHPWG_ROOT_PATH') or die('Hacking attempt!');
  * see admin/save.php for why a theme cannot use ws.php.
  *
  * The commons are injected at build time and absent from a fresh clone. Apart
- * from jm-access.php (step 1), every one of them is loaded defensively, and the
- * page still renders without them.
+ * from jm-access.php (step 1) and jm-libs.php (step 6), every one of them is
+ * loaded defensively, and the page still renders without them, with one
+ * exception: jm-rich-editor.php (step 6) is loaded by bd_admin_require() like the
+ * others, but its call is not guarded once the modal shell
+ * (jm-rich-editor-modal.tpl) is there. Shell present and common missing, the
+ * page stops.
  */
 
 global $template, $themes;
@@ -108,14 +112,7 @@ require_once $bd_admin_dir . '/save.php';
 require_once $bd_admin_dir . '/export-import.php';
 require_once $bd_admin_dir . '/descriptor.php';
 
-// --- 3. Save, export, import and asset-alert requests: answered here, before any rendering, then exit ---
-// Shared asset store, loaded BEFORE the dispatcher: jm-vendor.php also carries the
-// methods behind the "third-party asset bundle not installed" alert buttons.
-// INJECT_PHP_COMMONS drops the files into include/, it does not load them.
-// Plain election here: the store is fleet-wide, its freshest copy is the right
-// one. An older elected copy has neither the alert nor its methods: both go together.
-jm_boot_require_one('jm-vendor-pins.php', $bd_root . '/include');
-jm_boot_require_one('jm-vendor.php', $bd_root . '/include');
+// --- 3. Save, export and import requests: answered here, before any rendering, then exit ---
 bd_admin_require('jm-ws.php', $bd_root . '/include');
 bd_admin_require('jm-export-import.php', $bd_root . '/include');
 // Free update channel (announcement only): loaded here, used by the panel in section 10.
@@ -123,7 +120,7 @@ bd_admin_require('jm-free-update.php', $bd_root . '/include');
 if (function_exists('jm_ws_admin_page_dispatch')) {
   jm_ws_admin_page_dispatch(
     'bootstrap_darkroom',
-    bd_admin_save_methods() + bd_admin_expimp_methods() + bd_admin_vendor_methods()
+    bd_admin_save_methods() + bd_admin_expimp_methods()
   );
 }
 
@@ -159,25 +156,28 @@ if (!$bd_config->isStored(\BootstrapDarkroom\Config::KEY_COLOR_MODE)
   }
 }
 
-// --- 6. Shared asset store (loaded in step 3) and admin theme (light / dark) ---
-if (function_exists('jm_vendor_assign')) {
-  jm_vendor_assign($template);
-}
+// --- 6. Embedded third-party libraries, then the admin theme (light / dark) ---
+// Rendering zone: without this load and this registration, {jm_lib} does not exist
+// and jm-fonts.tpl loses its fonts. Plain election, read by the fleet guard.
+jm_boot_require_one('jm-libs.php', $bd_root . '/include');
+jm_libs_register('bootstrap_darkroom', $bd_root, get_root_url() . 'themes/' . BD_ID . '/', $template);
 // CodeMirror stylesheet for the Custom CSS editor (#21); its scripts are emitted by
-// {jm_vendor_asset} in bd-body.tpl. Never href="": it would resolve to this page.
-$bd_cm_css = function_exists('jm_vendor_url') ? jm_vendor_url('codemirror/codemirror.min.css') : null;
+// {jm_lib} in bd-body.tpl. Never href="": it would resolve to this page.
+$bd_cm_css = jm_libs_url('bootstrap_darkroom', 'codemirror/codemirror.min.css');
 if ($bd_cm_css !== null && $bd_cm_css !== '') {
   $template->append('head_elements', '<link rel="stylesheet" href="' . htmlspecialchars($bd_cm_css, ENT_QUOTES) . '">');
 }
-// Shared rich editor (CKEditor 5 from the shared asset store) for the About page's
-// legal notice (#75). After jm-vendor.php (step 3), which resolves its assets. The
-// shell partial is assigned only when the editor's config is: without them, the
-// notice stays a plain textarea (bd-admin.js finds no jm.richEditor).
+// Shared rich editor (CKEditor 5, shipped with the theme) for the About page's legal
+// notice (#75). After the registration above: the closure resolves the editor's files in
+// the theme's own folder. Its config and its shell partial are assigned together: without
+// them, the notice stays a plain textarea.
 bd_admin_require('jm-rich-editor.php', $bd_root . '/include');
 // @jm-rich-editor-regime commun — the theme stores and renders the notice itself, sanitized
 // by jm_html_sanitize() with the mail policy (include/about.php).
-if (function_exists('jm_rich_editor_assign') && is_file($bd_tpl . 'jm-rich-editor-modal.tpl')) {
-  jm_rich_editor_assign($template);
+if (is_file($bd_tpl . 'jm-rich-editor-modal.tpl')) {
+  jm_rich_editor_assign_with($template, function ($key) {
+    return jm_libs_url('bootstrap_darkroom', $key);
+  });
   $template->assign(array(
     'JM_RICH_EDITOR_PARTIAL' => $bd_tpl . 'jm-rich-editor-modal.tpl',
     'JM_RE_ID'               => 'bdNoticeEditorOverlay',
@@ -209,6 +209,17 @@ $template->assign(array(
 
 // --- 8. Accordion section header ---
 $template->assign('JM_SECTION_HEADER_PARTIAL', $bd_tpl . 'jm-section-header.tpl');
+
+// --- 8b. Status glyphs, assigned by hand like the header ---
+// JM_ICONS is read by the shared templates, JM_ICONS_JSON by jm.icon() through the
+// shell's data-jm-icons attribute. Without the common, both fall back to defaults.
+bd_admin_require('jm-icons.php', $bd_root . '/include');
+if (function_exists('jm_icons_table')) {
+  $template->assign(array(
+    'JM_ICONS'      => jm_icons_table(),
+    'JM_ICONS_JSON' => jm_icons_json(),
+  ));
+}
 
 // --- 9. "?" button: "documentation in progress" placeholder, no help drawer yet ---
 // The Close label is a shared key (jm_help_wip_close): the catalogue is injected, with no

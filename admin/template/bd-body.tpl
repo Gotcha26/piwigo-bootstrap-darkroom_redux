@@ -343,7 +343,7 @@
 </section>
 
 {* About page (#75). The legal notice is edited in the shared rich editor
-   (jm.richEditor, CKEditor 5 from the shared asset store). The textarea is the
+   (jm.richEditor, CKEditor 5 shipped with the theme). The textarea is the
    field that is posted: visible as long as the editor is not there (no build, no
    script), hidden by bd-admin.js once it is, which then shows the read-only view
    and its Edit button instead. The view holds the stored notice, sanitized again
@@ -416,10 +416,10 @@
       </div>
       <span class="jm-field-desc">{'bd_desc_custom_css'|@translate|escape}</span>
       <textarea class="jm-input jm-input--wide bd-code" id="bd-f-custom_css" name="custom_css" rows="12" spellcheck="false">{$theme_config->custom_css|escape:'html'}</textarea>
-      {* CodeMirror from the shared asset store (#21): core first, then the CSS mode.
+      {* CodeMirror, shipped with the theme (#21): core first, then the CSS mode.
          Without it, the textarea stays a plain textarea. *}
-      {jm_vendor_asset key="codemirror/codemirror.min.js"}
-      {jm_vendor_asset key="codemirror/mode/css.min.js"}
+      {jm_lib ext="bootstrap_darkroom" key="codemirror/codemirror.min.js"}
+      {jm_lib ext="bootstrap_darkroom" key="codemirror/mode/css.min.js"}
     </div>
   </div>
 </section>
