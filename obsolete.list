@@ -4,3 +4,13 @@
 
 # --- Free channel confirmation card, removed (piwigo_local#2180)
 admin/template/jm-free-update-confirm.tpl
+
+# --- Third-party libraries embedded in the ZIP (piwigo_local#2181): the commons that downloaded them,
+# --- two that only they loaded (jm-cert.php, jm-download-hardened.php), and jm-zip-install.php, never loaded
+include/jm-vendor.php
+include/jm-vendor-pins.php
+include/jm-vendor.lang.php
+admin/template/jm-vendor-alert.tpl
+include/jm-cert.php
+include/jm-download-hardened.php
+include/jm-zip-install.php

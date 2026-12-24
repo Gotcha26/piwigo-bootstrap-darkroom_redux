@@ -10,7 +10,7 @@
  * jm.Credits, jm.helpWip, jm.flash,
  * jm.createDirtyTracker, jm.createFormSave, jm.ws,
  * jm.createDataActionRouter, jm.createCodeEditor, jm.createAccordionModeControl,
- * jm.exportImport, jm.vendorAlert, jm.confirmReset,
+ * jm.exportImport, jm.confirmReset,
  * jm.richEditor (mentions légales de la page À propos, #75).
  *
  * Saving posts to the theme's own admin page (BDAdmin.saveUrl), which
@@ -142,7 +142,7 @@
   }
 
   /* Legal notice of the About page (#75), edited in the shared rich editor
-     (jm.richEditor: CKEditor 5 from the shared asset store), preset 'prose', its
+     (jm.richEditor: CKEditor 5, shipped with the theme), preset 'prose', its
      richest toolbar. No formatting limit here: the server strips active content
      before storage and again before display.
      The textarea stays the posted field: the validated HTML is written to it and
@@ -280,24 +280,9 @@
     jm.confirmReset(button, resetOptions());
   }
 
-  /* "Third-party asset bundle not installed" alert, rendered by the shared shell.
-     Its two methods are answered by jm_ws_admin_page_dispatch() on this admin page
-     (BDAdmin.saveUrl), never by ws.php. Bound before the form guard: the alert does
-     not depend on the form. */
-  function initVendorAlert() {
-    if (!window.jm || typeof window.jm.vendorAlert !== 'function' || typeof window.jm.ws !== 'function') return;
-    window.jm.vendorAlert({
-      wsMethod: 'bootstrap_darkroom.vendorRetry',
-      wsDismissMethod: 'bootstrap_darkroom.vendorDismiss',
-      wsUrl: A.saveUrl,
-      getToken: function () { return A.pwgToken; }
-    });
-  }
-
   function init() {
     if (!document.getElementById(A.wrapperId)) return;
     jm = window.jm || {};
-    initVendorAlert();
     if (jm.createTabs) {
       jm.createTabs({ namespace: 'bootstrap_darkroom', validTabs: TABS, idPrefix: 'bd', rootSelector: rootSelector() }).init();
     }

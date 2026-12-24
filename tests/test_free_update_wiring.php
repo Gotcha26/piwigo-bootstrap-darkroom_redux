@@ -38,10 +38,13 @@ $root = dirname(__DIR__);
 // ── 1. Form lock: the files that build the ws table ─────────────────────────
 // Whole files, comments stripped, both quote styles: not only the first call located.
 $saveSrc = '';
+$expimpSrc = '';
 foreach (array('admin/save.php', 'admin/export-import.php', 'admin/admin.inc.php') as $rel) {
   $src = jm_test_strip_comments((string) file_get_contents($root . '/' . $rel), 'php');
   if ($rel === 'admin/save.php') {
     $saveSrc = $src;
+  } elseif ($rel === 'admin/export-import.php') {
+    $expimpSrc = $src;
   }
   bd_assert(preg_match('/[\'"]free_update[\'"]/', $src) === 0
     && preg_match('/jm_ws_methods_free_update\s*\(/', $src) === 0
@@ -49,8 +52,8 @@ foreach (array('admin/save.php', 'admin/export-import.php', 'admin/admin.inc.php
     "$rel: no 'free_update' string, no jm_ws_methods_free_update() call, no freeUpdateInstall");
 }
 bd_assert(strpos($saveSrc, 'function bd_admin_save_methods') !== false
-  && strpos($saveSrc, 'function bd_admin_vendor_methods') !== false,
-  'save.php: the rest of the table (save, vendor) is located and survives the removal (anti-vacuity)');
+  && strpos($expimpSrc, 'function bd_admin_expimp_methods') !== false,
+  'save.php, export-import.php: the rest of the table (save, export / import) is located and survives the removal (anti-vacuity)');
 bd_assert(strpos($saveSrc, 'function bd_admin_free_update_methods') === false,
   'save.php: the install method table function is gone');
 
@@ -77,7 +80,7 @@ foreach (get_defined_functions()['user'] as $fn) {
     $rendered = array_merge($rendered, (array) call_user_func($fn));
   }
 }
-bd_assert($callables >= 3, 'the theme\'s method table functions are found (anti-vacuity): ' . $callables);
+bd_assert($callables >= 2, 'the theme\'s method table functions are found (anti-vacuity): ' . $callables);
 bd_assert(!array_key_exists('bootstrap_darkroom.freeUpdateInstall', $rendered),
   'BEHAVIOUR: no bd_admin_*_methods() function renders the install method');
 

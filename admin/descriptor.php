@@ -56,7 +56,7 @@ if (!function_exists('bd_admin_descriptor')) {
         // catalogue slugs stay literal here, where the toolkit's credits guard reads
         // them. Admin panel: shell fonts and icons (jm-fonts.tpl, bd-common.css),
         // CodeMirror (Custom CSS editor) and CKEditor 5 (legal notice of the About
-        // page, #75), both served by the shared asset store, never shipped.
+        // page, #75), both shipped with the theme.
         'components'   => array_merge(
           array(array('group' => l10n('bd_credits_group_core'))),
           $family('core'),

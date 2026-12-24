@@ -10,7 +10,7 @@
  *   - the lineage stamp 'bootstrap_darkroom_lineage',
  *   - the free update channel's keys 'bd_free_update_*',
  *   - the data folder local/bootstrap_darkroom/ (custom CSS, legal notice).
- * Never touched: any other row, the asset store local/jm-commons/, any other folder of local/.
+ * Never touched: any other row, any other folder of local/.
  *
  * METHOD: a sandbox copy of the theme's maintain.inc.php and include/ receives the hub's REAL
  * jm-config-purge.php (as the build injects it); the core is doubled at its boundary only (the
@@ -73,8 +73,8 @@ mkdir($local . 'bootstrap_darkroom/sub', 0777, true);
 file_put_contents($local . 'bootstrap_darkroom/custom.css', 'body{}');
 file_put_contents($local . 'bootstrap_darkroom/about-notice.html', '<p>x</p>');
 file_put_contents($local . 'bootstrap_darkroom/sub/deep.txt', 'x');
-mkdir($local . 'jm-commons/fonts', 0777, true);
-file_put_contents($local . 'jm-commons/fonts/f.woff2', 'x');
+mkdir($local . 'other_extension/data', 0777, true);
+file_put_contents($local . 'other_extension/data/kept.txt', 'x');
 mkdir($local . 'config', 0777, true);
 file_put_contents($local . 'config/database.inc.php', '<?php');
 // A link inside the data folder: removed on its own, its target (outside) is never followed.
@@ -132,8 +132,8 @@ bd_assert($left === array('bcbg_conf', 'bd_unrelated', 'bootstrap_other', 'mosai
 bd_assert(!isset($GLOBALS['bd_config_rows']['bootstrap_darkroom_lineage']), 'delete(): the lineage stamp goes with the theme');
 bd_assert(!isset($GLOBALS['bd_config_rows']['bootstrap_darkroom']), 'delete(): the settings row goes with the theme');
 bd_assert(!is_dir($local . 'bootstrap_darkroom'), 'delete(): the data folder local/bootstrap_darkroom/ is gone, contents included');
-bd_assert(is_file($local . 'jm-commons/fonts/f.woff2'), 'delete(): never touches local/jm-commons/, the asset store shared with the fleet');
-bd_assert(is_file($local . 'config/database.inc.php'), 'delete(): never touches the other folders of local/');
+bd_assert(is_file($local . 'other_extension/data/kept.txt'), 'delete(): never touches the data folder of another extension');
+bd_assert(is_file($local . 'config/database.inc.php'), 'delete(): never touches local/config/');
 if ($linked) {
   bd_assert(is_file($outside . '/precious.txt'), 'delete(): a link inside the data folder is removed alone, its target is never followed');
 } else {

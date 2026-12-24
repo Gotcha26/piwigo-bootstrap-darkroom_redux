@@ -25,7 +25,6 @@ test('bd-admin.js livre les primitives de la page d\'administration du thème', 
     'jm-accordion-mode.js', 'jm-ui-pref.js', 'jm-segmented-control.js',    // accordéons (les deux derniers par dépendance)
     'jm-reset-confirm.js',                                                  // brique reset
     'jm-export-import.js',
-    'jm-vendor-alert.js',                                                   // third-party asset alert
     'jm-rich-editor.js',                                                    // mentions légales (BDR#75)
     'jm-code-editor.js',                                                    // CSS personnalisé
     'jm-credits.js', 'jm-modal.js',
@@ -34,6 +33,15 @@ test('bd-admin.js livre les primitives de la page d\'administration du thème', 
     assert.ok(livre.includes(primitive),
       `${primitive} doit être livré avec bd-admin.js : ${livre.join(', ')}`);
   }
+});
+
+// The libraries are embedded in the ZIP (piwigo_local#2181): the alert about the downloaded ones is
+// gone. A mere mention of its primitive in a comment would bring its module back into the bundle.
+test('bd-admin.js no longer ships jm-vendor-alert.js', () => {
+  const livre = noms('admin/assets/js/bd-admin.js');
+  assert.ok(livre.length > 5, `bundle read (anti-vacuity): ${livre.join(', ')}`);
+  assert.ok(!livre.includes('jm-vendor-alert.js'),
+    `jm-vendor-alert.js must not be delivered with bd-admin.js: ${livre.join(', ')}`);
 });
 
 // The Free channel only announces a version now (piwigo_local#2180): the confirmation card
