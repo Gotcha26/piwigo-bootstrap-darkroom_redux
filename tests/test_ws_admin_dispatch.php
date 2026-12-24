@@ -14,8 +14,8 @@
  * jm_access_gate_webmaster(), right after the gate.
  *
  * METHOD: a sandbox copy of the theme (admin/*.php, include/*.php) whose include/
- * receives the hub commons jm-access.php, jm-ws.php and jm-libs.php, as the build would
- * inject them (read from the hub, never written into the working tree). One child process
+ * receives the hub commons jm-access.php, jm-ws.php, jm-libs.php and jm-export-import.php,
+ * as the build would inject them (read from the hub, never written into the working tree). One child process
  * per scenario includes the REAL admin.inc.php under a simulated POST. admin.inc.php loads
  * the commons ITSELF: if jm-ws.php were loaded after the dispatcher, or a method missing
  * from the table passed to it, the page would render (RENDER_REACHED) instead of answering.
@@ -37,7 +37,7 @@ function bd_assert($c, $m) {
 $root = dirname(__DIR__);
 require_once __DIR__ . '/_hub.php';
 $hub  = jm_test_hub_root();
-foreach (array('jm-access.php', 'jm-ws.php', 'jm-libs.php') as $common) {
+foreach (array('jm-access.php', 'jm-ws.php', 'jm-libs.php', 'jm-export-import.php') as $common) {
   if (!is_readable($hub . '/include/' . $common)) {
     fwrite(STDERR, "FAIL: hub common not found ($hub/include/$common)\n");
     exit(1);
@@ -75,7 +75,7 @@ foreach (array('admin', 'include') as $dir) {
     copy($file, $box . '/' . $dir . '/' . basename($file));
   }
 }
-foreach (array('jm-access.php', 'jm-ws.php', 'jm-libs.php') as $common) {
+foreach (array('jm-access.php', 'jm-ws.php', 'jm-libs.php', 'jm-export-import.php') as $common) {
   copy($hub . '/include/' . $common, $box . '/include/' . $common);
 }
 
@@ -120,6 +120,15 @@ bd_assert(!$r['render'] && isset($r['json']['err']) && $r['json']['err'] === 403
 $r = bd_run_post(array('method' => 'bootstrap_darkroom.settingsReset', 'pwg_token' => 'WRONG'));
 bd_assert(!$r['render'] && isset($r['json']['err']) && $r['json']['err'] === 403 && $r['json']['message'] === 'invalid_token',
   'scenario 6: settingsReset is served by the dispatcher (wrong token -> 403 invalid_token)');
+
+// 6b. Export and import are DECLARED in the same table. Asked by the webmaster, so
+// that the access gate lets them through to the dispatcher (scenario 7 stops before it).
+foreach (array('configExport', 'configImport') as $bd_m) {
+  $r = bd_run_post(array('method' => 'bootstrap_darkroom.' . $bd_m, 'pwg_token' => 'WRONG'));
+  bd_assert(!$r['render'] && isset($r['json']['err']) && $r['json']['err'] === 403 && $r['json']['message'] === 'invalid_token'
+    && $r['conf'] === null,
+    "scenario 6b: $bd_m is served by the dispatcher (wrong token -> 403 invalid_token) (output: " . substr($r['raw'], 0, 160) . ')');
+}
 
 // 7. Maintenance section methods by an administrator who is not the webmaster ->
 // refused BEFORE the dispatcher (reserved by jm_access_gate_webmaster()), nothing
