@@ -210,6 +210,17 @@ $template->assign(array(
 // --- 8. Accordion section header ---
 $template->assign('JM_SECTION_HEADER_PARTIAL', $bd_tpl . 'jm-section-header.tpl');
 
+// --- 8b. Status glyphs, assigned by hand like the header ---
+// JM_ICONS is read by the shared templates, JM_ICONS_JSON by jm.icon() through the
+// shell's data-jm-icons attribute. Without the common, both fall back to defaults.
+bd_admin_require('jm-icons.php', $bd_root . '/include');
+if (function_exists('jm_icons_table')) {
+  $template->assign(array(
+    'JM_ICONS'      => jm_icons_table(),
+    'JM_ICONS_JSON' => jm_icons_json(),
+  ));
+}
+
 // --- 9. "?" button: "documentation in progress" placeholder, no help drawer yet ---
 // The Close label is a shared key (jm_help_wip_close): the catalogue is injected, with no
 // engine behind it (COMMON-LOADING, case 2), so it is loaded here by election, after
