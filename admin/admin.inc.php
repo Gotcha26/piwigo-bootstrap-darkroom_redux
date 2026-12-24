@@ -11,7 +11,11 @@ defined('PHPWG_ROOT_PATH') or die('Hacking attempt!');
  *
  * The commons are injected at build time and absent from a fresh clone. Apart
  * from jm-access.php (step 1) and jm-libs.php (step 6), every one of them is
- * loaded defensively, and the page still renders without them.
+ * loaded defensively, and the page still renders without them, with one
+ * exception: jm-rich-editor.php (step 6) is loaded by bd_admin_require() like the
+ * others, but its call is not guarded once the modal shell
+ * (jm-rich-editor-modal.tpl) is there. Shell present and common missing, the
+ * page stops.
  */
 
 global $template, $themes;
