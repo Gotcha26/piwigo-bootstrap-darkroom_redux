@@ -79,12 +79,25 @@ bd_assert(Lineage::readVersion('<?php // nothing') === '', 'readVersion: no head
 // ---------------------------------------------------------------------------
 $conf_original = array('bootstrap_darkroom' => '{"conf_version":20,"fluid_width":false}');
 
+// lineage.php looks for the injected commons NEXT TO ITSELF. The test runner may have laid them in the
+// working tree's include/ (gitignored copies), or not: the child loads a copy of the file that sits alone
+// in its own folder, so the verdict never depends on them. Each scenario supplies the common, or does not.
+$bd_box = sys_get_temp_dir() . '/bd_lineage_box_' . getmypid() . '_' . uniqid();
+mkdir($bd_box);
+copy(dirname(__DIR__) . '/include/lineage.php', $bd_box . '/lineage.php');
+register_shutdown_function(function () use ($bd_box) {
+  @unlink($bd_box . '/lineage.php');
+  @rmdir($bd_box);
+});
+
 function bd_run(array $env) {
+  global $bd_box;
   $out = sys_get_temp_dir() . '/bd_lineage_out_' . getmypid() . '_' . uniqid();
   $env += array(
     'BD_L_IN_ADMIN' => '1', 'BD_L_ADMIN' => '1', 'BD_L_WEBMASTER' => '1',
     'BD_L_CONF' => '{}', 'BD_L_DB_VERSION' => '', 'BD_L_FS_VERSION' => '0.1.0', 'BD_L_PURGE_FAILS' => '0',
     'BD_L_MODE' => 'apply', 'BD_L_HUB' => jm_test_hub_root(), 'BD_L_NO_CONF' => '0',
+    'BD_L_LINEAGE' => $bd_box . '/lineage.php',
   );
   foreach ($env as $k => $v) {
     putenv($k . '=' . $v);

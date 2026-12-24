@@ -16,6 +16,8 @@
  *   BD_L_PURGE_FAILS "1": the purge throws
  *   BD_L_HUB         the hub's root (.local/), where the REAL jm-conf.php is read
  *   BD_L_NO_CONF     "1": no common to load (a clone without a build)
+ *   BD_L_LINEAGE     the copy of include/lineage.php to run, alone in its folder: the commons the
+ *                    test runner lays in include/ must not reach it
  *   BD_L_MODE        "apply" (default: the admin page), "notify" (a public page), "activate" or "roundtrip"
  *
  * Doubles: only the Piwigo boundary (rights, SQL, template
@@ -107,7 +109,7 @@ $conf = json_decode(getenv('BD_L_CONF'), true);
 $themeconf = sys_get_temp_dir() . '/bd_lineage_themeconf_' . getmypid() . '.php';
 file_put_contents($themeconf, "<?php\n/*\nTheme Name: X\nVersion: " . getenv('BD_L_FS_VERSION') . "\n*/\n");
 
-require dirname(__DIR__) . '/include/lineage.php';
+require getenv('BD_L_LINEAGE');
 switch (getenv('BD_L_MODE')) {
   case 'notify':
     \BootstrapDarkroom\Lineage::notifyPending($themeconf);
