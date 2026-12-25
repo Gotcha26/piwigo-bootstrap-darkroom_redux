@@ -14,3 +14,6 @@ admin/template/jm-vendor-alert.tpl
 include/jm-cert.php
 include/jm-download-hardened.php
 include/jm-zip-install.php
+
+# --- Injected common that no code ever loaded (piwigo_local#2247)
+include/jm-constants.php

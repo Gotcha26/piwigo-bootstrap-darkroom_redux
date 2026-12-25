@@ -357,12 +357,12 @@ bd_same(array_values(array_intersect($declared, array('marked.min.js', 'mermaid.
 bd_assert(!isset($env['INJECT_VENDOR_ASSETS_PRO']), '.env.project declares no key for a Pro ZIP (the theme has none)');
 bd_same(isset($env['BUILD_TESTS_DIR']) ? $env['BUILD_TESTS_DIR'] : null, array('tests'), '.env.project declares BUILD_TESTS_DIR=tests');
 bd_assert(in_array('jm-libs.php', $php_commons, true), '.env.project injects the resolver jm-libs.php');
-// jm-cert.php, jm-download-hardened.php and jm-zip-install.php have no loader left in the theme.
+// jm-cert.php, jm-download-hardened.php, jm-zip-install.php and jm-constants.php have no loader in the theme.
 $former = array();
 foreach ($env as $name => $values) {
   foreach ($values as $v) {
     if (strpos($v, 'jm-vendor') === 0
-        || in_array($v, array('jm-cert.php', 'jm-download-hardened.php', 'jm-zip-install.php'), true)) {
+        || in_array($v, array('jm-cert.php', 'jm-download-hardened.php', 'jm-zip-install.php', 'jm-constants.php'), true)) {
       $former[] = "$name:$v";
     }
   }
@@ -381,7 +381,7 @@ foreach (file($root . '/obsolete.list', FILE_IGNORE_NEW_LINES) as $line) {
 }
 foreach (array('include/jm-vendor.php', 'include/jm-vendor-pins.php', 'include/jm-vendor.lang.php',
                'admin/template/jm-vendor-alert.tpl', 'include/jm-cert.php', 'include/jm-download-hardened.php',
-               'include/jm-zip-install.php') as $path) {
+               'include/jm-zip-install.php', 'include/jm-constants.php') as $path) {
   bd_assert(in_array($path, $obsolete, true), "obsolete.list lists $path");
 }
 
