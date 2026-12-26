@@ -71,8 +71,8 @@ dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
             <button type="submit" class="btn btn-primary btn-raised">{'Submit'|@translate}</button>
           </form>
         </div>
-      </div>
     {/if}
-    </div>
+      </div>
   {/if}
+    </div>
 {/if}
