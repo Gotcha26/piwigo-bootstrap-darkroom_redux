@@ -368,7 +368,7 @@ foreach ($env as $name => $values) {
   }
 }
 bd_same($former, array(), '.env.project injects no common of the former regime, nor those left without a loader');
-bd_assert(in_array('jm-http.php', $php_commons, true), '.env.project still injects jm-http.php (free update channel)');
+bd_assert(!in_array('jm-http.php', $php_commons, true), '.env.project no longer injects jm-http.php, orphaned with the free update channel');
 
 // ── 8. obsolete.list ────────────────────────────────────────────────────────
 $obsolete = array();

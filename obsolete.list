@@ -17,3 +17,10 @@ include/jm-zip-install.php
 
 # --- Injected common that no code ever loaded (piwigo_local#2247)
 include/jm-constants.php
+
+# --- Free update channel removed, PEM announces the versions (piwigo_local#2275);
+# --- jm-http.php only served it
+include/jm-free-update.php
+include/jm-free-update.lang.php
+admin/template/jm-free-update-banner.tpl
+include/jm-http.php

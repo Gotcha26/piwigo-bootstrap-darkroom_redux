@@ -115,8 +115,6 @@ require_once $bd_admin_dir . '/descriptor.php';
 // --- 3. Save, export and import requests: answered here, before any rendering, then exit ---
 bd_admin_require('jm-ws.php', $bd_root . '/include');
 bd_admin_require('jm-export-import.php', $bd_root . '/include');
-// Free update channel (announcement only): loaded here, used by the panel in section 10.
-bd_admin_require('jm-free-update.php', $bd_root . '/include');
 if (function_exists('jm_ws_admin_page_dispatch')) {
   jm_ws_admin_page_dispatch(
     'bootstrap_darkroom',
@@ -211,8 +209,9 @@ $template->assign(array(
 $template->assign('JM_SECTION_HEADER_PARTIAL', $bd_tpl . 'jm-section-header.tpl');
 
 // --- 8b. Status glyphs, assigned by hand like the header ---
-// JM_ICONS is read by the shared templates, JM_ICONS_JSON by jm.icon() through the
-// shell's data-jm-icons attribute. Without the common, both fall back to defaults.
+// JM_ICONS_JSON is read by jm.icon() through the shell's data-jm-icons attribute.
+// JM_ICONS is the table offered to the shared templates; none of those injected here
+// reads it today. Without the common, both fall back to defaults.
 bd_admin_require('jm-icons.php', $bd_root . '/include');
 if (function_exists('jm_icons_table')) {
   $template->assign(array(
@@ -241,13 +240,6 @@ $template->assign(array(
 // otherwise render it outside the tabs, under every one of them. bd-body.tpl includes
 // it at the end of Appearance, after "Maintenance & advanced options".
 // The else is not decorative: without it the template includes an unassigned partial.
-// Free update channel: lays down the "Check for updates" button and the announcement (the
-// update itself goes through the core's extension manager), and returns the descriptor
-// completed with support.recheck_url.
-$bd_descriptor = array_replace($bd_descriptor, array_diff_key(bd_free_update_descriptor(), array('header' => 1)));
-if (function_exists('jm_free_update_boot')) {
-  $bd_descriptor = jm_free_update_boot($template, $bd_descriptor);
-}
 bd_admin_require('jm-help-support.php', $bd_root . '/include');
 if (function_exists('jm_help_support_boot')) {
   jm_help_support_boot($template, $bd_descriptor, array('inline' => false));
