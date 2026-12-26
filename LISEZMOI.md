@@ -43,7 +43,7 @@ Un thème Piwigo qui met vos photos au premier plan : un style sombre et calme i
 
 ### Respectueux par conception
 
-- **Aucune requête vers un tiers.** Toutes les polices web sont servies depuis votre propre serveur, et les avatars des commentaires sont une image locale : ni Google Fonts, ni Gravatar. Rien à déclarer à vos visiteurs, rien qui casse quand un CDN tombe.
+- **Aucune requête vers un tiers par défaut.** Toutes les polices web sont servies depuis votre propre serveur, et les avatars des commentaires sont une image locale : ni Google Fonts, ni Gravatar. Seuls deux choix de votre part changent cela : les commentaires Disqus, et une image donnée par une adresse externe.
 - **Des crédits lisibles.** Chaque composant redistribué, avec sa licence, est listé dans le panneau d'administration et sur la page « À propos » publique.
 - **Léger pour la base de données** : le thème n'y écrit jamais pendant le chargement d'une page publique.
 
@@ -56,7 +56,7 @@ Un thème Piwigo qui met vos photos au premier plan : un style sombre et calme i
 
 > **⚠️ IMPORTANT : le dossier doit s'appeler `bootstrap_darkroom`**, jamais `redux`. Ce nom est l'identité du thème pour Piwigo.
 
-**Connexion sortante :** depuis sa page d'administration, le thème vérifie ses mises à jour auprès de pro.julien-moreau.fr. À l'activation et à la mise à jour, il y télécharge aussi son lot de composants partagés (`/commons/`) ; si ce lot manque, le navigateur charge depuis jsDelivr les composants qui lui manquent. [Ce qui est transmis](https://pro.julien-moreau.fr/legal/confidentialite.php#extensions-gratuites)
+**Connexion sortante :** par défaut, le thème ne contacte aucun service extérieur. Si vous choisissez les commentaires Disqus, le navigateur de vos visiteurs charge le script officiel de Disqus depuis disqus.com. Si vous donnez l'image du logo ou celle de la bannière « Image à la une » par une adresse externe, le navigateur de vos visiteurs la charge depuis cette adresse.
 
 ## Vous venez de Bootstrap Darkroom d'origine ?
 

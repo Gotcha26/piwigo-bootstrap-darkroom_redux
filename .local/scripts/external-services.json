@@ -1,0 +1,34 @@
+{
+  "services": [
+    {
+      "id": "disqus",
+      "hosts": ["disqus.com"],
+      "opt_in": true,
+      "edition": "free",
+      "side": "browser",
+      "files": ["template/picture_info_comments.tpl"],
+      "data": {
+        "fr": "script officiel de Disqus, servi seulement par Disqus, qui affiche les commentaires de la page",
+        "en": "official Disqus script, served only by Disqus, which displays the page's comments"
+      },
+      "fr": "Si vous choisissez les commentaires Disqus, le navigateur de vos visiteurs charge le script officiel de Disqus depuis disqus.com.",
+      "en": "If you choose Disqus comments, your visitors' browser loads the official Disqus script from disqus.com."
+    },
+    {
+      "id": "custom-images",
+      "hosts": [],
+      "chosen_by_user": true,
+      "opt_in": true,
+      "edition": "free",
+      "side": "browser",
+      "files": ["template/header.tpl"],
+      "data": {
+        "fr": "image, affichée comme logo ou en fond de la bannière",
+        "en": "image, displayed as the logo or as the banner's background"
+      },
+      "fr": "Si vous donnez l'image du logo ou celle de la bannière « Image à la une » par une adresse externe, le navigateur de vos visiteurs la charge depuis cette adresse.",
+      "en": "If you give the logo image or the Hero image banner's image by an external address, your visitors' browser loads it from that address."
+    }
+  ],
+  "self_requests": []
+}
