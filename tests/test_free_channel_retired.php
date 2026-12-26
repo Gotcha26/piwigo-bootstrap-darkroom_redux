@@ -116,8 +116,9 @@ foreach (array('admin/admin.inc.php', 'admin/save.php', 'admin/descriptor.php') 
   // bd_free_update_descriptor: a call left behind would be a fatal error on the admin page.
   bd_assert(preg_match('/jm_free_update|jm-free-update|bd_free_update_descriptor|[\'"]update[\'"]\s*=>/', $code[$rel]) === 0,
     "$rel: no jm_free_update, no jm-free-update, no bd_free_update_descriptor, no 'update' key");
-  // Read WITH its comments: without the channel, a "Re-check" button would do nothing.
-  bd_assert(substr_count($raw, 'recheck_url') === 0, "$rel: recheck_url is never named, comments included");
+  // Read WITH its comments: without the channel, a "Re-check" button would do nothing. Any case, to cover both
+  // forms: the descriptor key recheck_url and the variable JM_HELP_RECHECK_URL assigned directly.
+  bd_assert(preg_match_all('/recheck_url/i', $raw) === 0, "$rel: recheck_url is never named, in any case, comments included");
 }
 bd_assert(strpos($code['admin/admin.inc.php'], "jm_help_support_boot(\$template, \$bd_descriptor, array('inline' => false))") !== false,
   'admin.inc.php: the Help & support block still receives the descriptor (anti-vacuity)');
