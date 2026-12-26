@@ -1,4 +1,4 @@
-Bootstrap Darkroom (redux) puts your photos first: a calm, dark, Lightroom-inspired look, a fullscreen slideshow, and a layout that adapts to phones, tablets and desktops. It is a standalone fork of Bootstrap Darkroom, by Thomas Kuther, under the Apache 2.0 licence. It replaces the original as is, in the same `bootstrap_darkroom` folder, and takes over its settings. Its texts are maintained in English and French only.
+Bootstrap Darkroom (redux) puts your photos first: a calm, dark, Lightroom-inspired look, a fullscreen slideshow, and a layout that adapts to phones, tablets and desktops. It is an independent fork of Bootstrap Darkroom, by Thomas Kuther, under the Apache 2.0 licence. It replaces the original as is, in the same bootstrap_darkroom folder, and takes over its settings. Its texts are maintained in English and French only.
 
 <!-- services:debut -->
 - If you choose Disqus comments, your visitors' browser loads the official Disqus script from disqus.com. Data received: official Disqus script, served only by Disqus, which displays the page's comments. Service: disqus.com.
