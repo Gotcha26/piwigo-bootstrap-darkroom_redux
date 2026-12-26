@@ -43,7 +43,7 @@ Un thème Piwigo qui met vos photos au premier plan : un style sombre et calme i
 
 ### Respectueux par conception
 
-- **Aucune requête vers un tiers par défaut.** Toutes les polices web sont servies depuis votre propre serveur, et les avatars des commentaires sont une image locale : ni Google Fonts, ni Gravatar. Seuls deux choix de votre part changent cela : les commentaires Disqus, et une image donnée par une adresse externe.
+- **Aucune requête vers un tiers par défaut.** Toutes les polices web sont servies depuis votre propre serveur, et les avatars des commentaires sont une image locale : ni Google Fonts, ni Gravatar. Deux réglages peuvent changer cela : les commentaires Disqus, et une image donnée par une adresse externe. Ce que vous ajoutez vous-même, dans votre CSS ou vos mentions légales, reste de votre ressort.
 - **Des crédits lisibles.** Chaque composant redistribué, avec sa licence, est listé dans le panneau d'administration et sur la page « À propos » publique.
 - **Léger pour la base de données** : le thème n'y écrit jamais pendant le chargement d'une page publique.
 

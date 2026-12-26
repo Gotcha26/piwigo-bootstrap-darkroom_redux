@@ -44,7 +44,7 @@ A Piwigo theme that puts your photos first: a calm, dark, Lightroom-inspired loo
 
 ### Respectful by design
 
-- **No request to a third party by default.** Every web font is served from your own server, and comment avatars are a local image: no Google Fonts, no Gravatar. Only two choices of yours change that: Disqus comments, and an image given by an external address.
+- **No request to a third party by default.** Every web font is served from your own server, and comment avatars are a local image: no Google Fonts, no Gravatar. Two settings can change that: Disqus comments, and an image given by an external address. What you add yourself, in your CSS or your legal notice, is up to you.
 - **Credits you can read.** Every redistributed component, with its licence, is listed in the admin panel and on the public About page.
 - **Light on the database**: the theme never writes to it while a public page loads.
 
