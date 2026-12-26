@@ -60,9 +60,9 @@ class bootstrap_darkroom_maintain extends ThemeMaintain {
    * - the settings row 'bootstrap_darkroom', the lineage stamp 'bootstrap_darkroom_lineage'
    *   and the keys the theme inherited from the original ('bootstrap_darkroom_*'): one
    *   prefix, 'bootstrap_darkroom', which names nothing but this theme;
-   * - the free update channel's keys, 'bd_free_update_*': a discovery cache and a
-   *   dismissal date written under the theme's short prefix by the jm-free-update common
-   *   (piwigo_local#1514). Narrow on purpose: 'bd' is too short to be a namespace;
+   * - the keys the former free update channel left, 'bd_free_update_*' (piwigo_local#1514,
+   *   #2275): a discovery cache and a dismissal date, under the theme's short prefix.
+   *   Narrow on purpose: 'bd' is too short to be a namespace;
    * - the data folder local/bootstrap_darkroom/ (custom CSS, legal notice).
    *
    * The original and the redux share the settings row: deleting either build deletes the

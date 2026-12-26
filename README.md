@@ -44,7 +44,7 @@ A Piwigo theme that puts your photos first: a calm, dark, Lightroom-inspired loo
 
 ### Respectful by design
 
-- **No request to a third party.** Every web font is served from your own server, and comment avatars are a local image: no Google Fonts, no Gravatar. Nothing to disclose to your visitors, nothing to break when a CDN does.
+- **No request to a third party by default.** Every web font is served from your own server, and comment avatars are a local image: no Google Fonts, no Gravatar. Two settings can change that: Disqus comments, and an image given by an external address. What you add yourself, in your CSS or your legal notice, is up to you.
 - **Credits you can read.** Every redistributed component, with its licence, is listed in the admin panel and on the public About page.
 - **Light on the database**: the theme never writes to it while a public page loads.
 
@@ -57,7 +57,7 @@ A Piwigo theme that puts your photos first: a calm, dark, Lightroom-inspired loo
 
 > **⚠️ IMPORTANT : the folder must be named `bootstrap_darkroom`**, never `redux`. That name is the theme's identity for Piwigo.
 
-**Outbound connection:** from its administration page, the theme checks for its updates with pro.julien-moreau.fr. On activation and on update, it also downloads its bundle of shared components from there (`/commons/`); if that bundle is missing, the browser loads the components it lacks from jsDelivr. [What is transmitted](https://pro.julien-moreau.fr/legal/confidentialite.php?lang=en#extensions-gratuites)
+**Outbound connection:** by default, the theme contacts no external service. If you choose Disqus comments, your visitors' browser loads the official Disqus script from disqus.com. If you give the logo image or the Hero image banner's image by an external address, your visitors' browser loads it from that address.
 
 ## Coming from the original Bootstrap Darkroom?
 

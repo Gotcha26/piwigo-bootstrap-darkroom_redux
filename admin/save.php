@@ -102,29 +102,3 @@ if (!function_exists('bd_admin_settings_save')) {
     return array('saved' => true);
   }
 }
-
-if (!function_exists('bd_free_update_descriptor')) {
-  /**
-   * Identity fragment read by the Free update channel (jm-free-update.php): the panel
-   * (jm_free_update_boot) announces a newer version from it; the update itself goes
-   * through the core's extension manager. conf_prefix is short on purpose: the channel's
-   * config keys are capped at 40 characters, which "bootstrap_darkroom" would overflow.
-   *
-   * @return array {conf_prefix, header: {version}, update: {...}}
-   */
-  function bd_free_update_descriptor() {
-    global $themes;
-    $version = isset($themes->fs_themes['bootstrap_darkroom']['version'])
-      ? $themes->fs_themes['bootstrap_darkroom']['version'] : '';
-    return array(
-      'conf_prefix' => 'bd',
-      'header'      => array('version' => $version),
-      'update'      => array(
-        'slug' => 'bootstrap-darkroom',
-        'dir'  => dirname(dirname(__FILE__)),
-        'type' => 'theme',
-        'eid'  => 1122,
-      ),
-    );
-  }
-}

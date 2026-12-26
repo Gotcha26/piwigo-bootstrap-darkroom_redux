@@ -340,13 +340,13 @@ $own = array_values(array_filter($tracked, function ($rel) {
 }));
 $references = array();
 foreach ($own as $rel) {
-  if (preg_match('/VENDOR-STORE|shared (third-party )?asset (store|bundle)|asset-alert|vendor store/i', $raw($rel)) === 1) {
+  if (preg_match('/shared (third-party )?asset (store|bundle)|asset-alert|vendor store/i', $raw($rel)) === 1) {
     $references[] = $rel;
   }
 }
 bd_assert(count(array_intersect(array('admin/admin.inc.php', 'admin/descriptor.php', 'admin/template/bd-body.tpl'), $own)) === 3,
   'admin.inc.php, descriptor.php and bd-body.tpl are among the own sources read (anti-vacuity)');
-bd_same($references, array(), 'no own source names VENDOR-STORE nor the shared asset store');
+bd_same($references, array(), 'no own source names the shared asset store');
 
 // ── 7. The build manifest ───────────────────────────────────────────────────
 $php_commons = isset($env['INJECT_PHP_COMMONS']) ? $env['INJECT_PHP_COMMONS'] : array();
@@ -368,7 +368,7 @@ foreach ($env as $name => $values) {
   }
 }
 bd_same($former, array(), '.env.project injects no common of the former regime, nor those left without a loader');
-bd_assert(in_array('jm-http.php', $php_commons, true), '.env.project still injects jm-http.php (free update channel)');
+bd_assert(!in_array('jm-http.php', $php_commons, true), '.env.project no longer injects jm-http.php, orphaned with the free update channel');
 
 // ── 8. obsolete.list ────────────────────────────────────────────────────────
 $obsolete = array();

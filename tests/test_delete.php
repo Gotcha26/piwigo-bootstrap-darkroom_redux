@@ -8,7 +8,7 @@
  * settings back"); the decision is the opposite, as for every extension. Gone with it:
  *   - the settings row 'bootstrap_darkroom' and the keys inherited from the original,
  *   - the lineage stamp 'bootstrap_darkroom_lineage',
- *   - the free update channel's keys 'bd_free_update_*',
+ *   - the former free update channel's keys 'bd_free_update_*',
  *   - the data folder local/bootstrap_darkroom/ (custom CSS, legal notice).
  * Never touched: any other row, any other folder of local/.
  *
@@ -128,7 +128,7 @@ $maintain->delete();
 $left = array_keys($GLOBALS['bd_config_rows']);
 sort($left);
 bd_assert($left === array('bcbg_conf', 'bd_unrelated', 'bootstrap_other', 'mosaic_conf'),
-  'delete(): no row of the theme is left (settings, lineage stamp, inherited keys, update channel), every other row stays (' . implode(',', $left) . ')');
+  'delete(): no row of the theme is left (settings, lineage stamp, inherited keys, former update channel), every other row stays (' . implode(',', $left) . ')');
 bd_assert(!isset($GLOBALS['bd_config_rows']['bootstrap_darkroom_lineage']), 'delete(): the lineage stamp goes with the theme');
 bd_assert(!isset($GLOBALS['bd_config_rows']['bootstrap_darkroom']), 'delete(): the settings row goes with the theme');
 bd_assert(!is_dir($local . 'bootstrap_darkroom'), 'delete(): the data folder local/bootstrap_darkroom/ is gone, contents included');

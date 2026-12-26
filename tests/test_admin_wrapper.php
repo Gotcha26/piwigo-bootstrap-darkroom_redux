@@ -14,9 +14,10 @@
  *  3. no literal 'bd-admin' id is left in the script, the stylesheet or the templates (the CSS/JS selectors
  *     follow the id: the stylesheet is anchored on the installed folder's name, the script on wrapperId);
  *  4. the template hands wrapperId to the script, which reads it;
- *  5. admin.inc.php loads jm-icons.php and assigns the status glyphs the shared templates read: JM_ICONS
- *     (jm-free-update-banner.tpl) and JM_ICONS_JSON (data-jm-icons of jm-admin-shell.tpl). Injecting the
- *     common only drops the file; unassigned, the templates silently fall back to their defaults.
+ *  5. admin.inc.php loads jm-icons.php and assigns the status glyphs: JM_ICONS_JSON (data-jm-icons of
+ *     jm-admin-shell.tpl) and JM_ICONS, the table offered to the shared templates, which none of those
+ *     injected today reads. Injecting the common only drops the file; unassigned, a template silently
+ *     falls back to its defaults.
  *
  * Run: php tests/test_admin_wrapper.php
  */
