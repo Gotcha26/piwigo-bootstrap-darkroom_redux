@@ -74,7 +74,9 @@
   font-style: italic;
 }
 
-.cm-s-bd-jm .CodeMirror-cursor {
+// Under the frontier to beat the library's secondary cursor rule (bidirectional text),
+// .CodeMirror div.CodeMirror-secondarycursor.
+.jm-plugin-admin .cm-s-bd-jm .CodeMirror-cursor {
   border-left: 1px solid var(--jm-fg);
 }
 
