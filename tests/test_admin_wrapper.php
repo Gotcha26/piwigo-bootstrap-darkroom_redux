@@ -3,21 +3,22 @@
  * The panel's root wrapper: its id is the installed folder's name, derived from a constant, and it reads
  * the admin theme from the shared variable (redux issue #101; piwigo_local#1834 and #1709).
  *
- * Why: the whole cascade of the panel (the stylesheet, getElementById, the tabs root, the dirty tracker)
- * hangs on that id. A literal copied around drifts from the folder, and the old private variable
+ * Why: the script of the panel (getElementById, the tabs root, the dirty tracker) hangs on that id. A literal copied around drifts from the folder, and the old private variable
  * BD_THEME was the one name the wrapper read besides the shared JM_ADMIN_THEME of THEME-DETECTION.
  *
  * Property, on the files that carry it:
  *  1. bd-landing.tpl: the wrapper's id is {$BD_WRAPPER_ID}, its data-theme comes from $JM_ADMIN_THEME;
  *  2. admin.inc.php: BD_ID is basename(dirname(__DIR__)) (the root of the theme, seen from admin/), and the
  *     page assigns BD_WRAPPER_ID => BD_ID (a bare constant) and JM_ADMIN_THEME; BD_THEME is gone;
- *  3. no literal 'bd-admin' id is left in the script, the stylesheet or the templates (the CSS/JS selectors
- *     follow the id: the stylesheet is anchored on the installed folder's name, the script on wrapperId);
+ *  3. no literal 'bd-admin' id is left in the script, the stylesheet or the templates (the JS selectors
+ *     follow the id, through wrapperId);
  *  4. the template hands wrapperId to the script, which reads it;
  *  5. admin.inc.php loads jm-icons.php and assigns the status glyphs: JM_ICONS_JSON (data-jm-icons of
  *     jm-admin-shell.tpl) and JM_ICONS, the table offered to the shared templates, which none of those
  *     injected today reads. Injecting the common only drops the file; unassigned, a template silently
- *     falls back to its defaults.
+ *     falls back to its defaults;
+ *  6. the stylesheet never names the wrapper's id (piwigo_local#2307): its tokens sit on the shell
+ *     frontier, .jm-plugin-admin, and its dark rules under .jm-plugin-admin[data-theme="dark"].
  *
  * Run: php tests/test_admin_wrapper.php
  */
@@ -92,8 +93,14 @@ foreach (array('bd-admin.js' => $js, 'bd-admin.scss' => $scss, 'bd-body.tpl' => 
   bd_assert(preg_match('/#bd-admin\b|[\'"]bd-admin[\'"]|id="bd-admin"/', $bare) !== 1,
     "$name: no literal 'bd-admin' id or selector left");
 }
-bd_assert(preg_match('/^#bootstrap_darkroom \{/m', $scss) === 1,
-  'bd-admin.scss: the panel rules are anchored on the installed folder\'s name, #bootstrap_darkroom');
+// Sass comments out of the stylesheet: only the selectors matter.
+$scss_code = preg_replace('#/\*.*?\*/|//[^\n]*#s', '', $scss);
+bd_assert(stripos($scss_code, '#bootstrap_darkroom') === false,
+  'bd-admin.scss: no rule hangs on the wrapper id, #bootstrap_darkroom');
+bd_assert(preg_match('/^\.jm-plugin-admin \{[^}]*--jm-code-editor-height:/m', $scss_code) === 1,
+  'bd-admin.scss: the code editor token sits on the shell frontier, .jm-plugin-admin');
+bd_assert(preg_match('/^\.jm-plugin-admin\[data-theme="dark"\] \{/m', $scss_code) === 1,
+  'bd-admin.scss: the dark rules sit under .jm-plugin-admin[data-theme="dark"]');
 bd_assert(strpos($js, 'A.wrapperId') !== false && strpos($js, 'getElementById(A.wrapperId)') !== false,
   'bd-admin.js: finds the panel through BDAdmin.wrapperId');
 

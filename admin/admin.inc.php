@@ -26,7 +26,7 @@ $bd_tpl       = $bd_admin_dir . '/template/';
 $bd_url       = get_root_url() . 'themes/bootstrap_darkroom/';
 
 // Folder name of the installed theme: the id of the panel's root wrapper (the panel
-// stylesheet and script hang on it). Never a literal copied around (piwigo_local#1834).
+// script hangs on it). Never a literal copied around (piwigo_local#1834).
 if (!defined('BD_ID')) {
   define('BD_ID', basename(dirname(__DIR__)));
 }
