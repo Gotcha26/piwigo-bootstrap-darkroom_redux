@@ -19,181 +19,186 @@
   @include jm-plugin-icon-glyph('bd');
 }
 
-// The panel's root wrapper carries the installed folder's name as its id (BD_ID in
-// admin/admin.inc.php, piwigo_local#1834): the theme is installed under themes/bootstrap_darkroom.
-#bootstrap_darkroom {
-  // Hauteur initiale de l'éditeur de CSS personnalisé (#bd-f-custom_css, le seul éditeur de code du
-  // panneau) : token du commun, le commun ne fixant sinon qu'un plancher (min-height).
+// Local rules hang on the theme's own classes and ids, never on the wrapper's id
+// (piwigo_local#2307). The shell frontier, .jm-plugin-admin, only carries the tokens and the
+// rules that must beat a shared reset.
+.jm-plugin-admin {
+  // Initial height of the Custom CSS editor (#bd-f-custom_css, the panel's only code editor): a
+  // shared token; otherwise the shared editor only sets a floor (min-height).
   --jm-code-editor-height: 260px;
+}
 
-  // Piwigo's admin theme gives <form> a margin, which narrows the sections inside
-  // the form compared to "Help & support", rendered outside it.
-  #bd-settings-form {
-    margin: 0;
-  }
+// Piwigo's admin theme gives <form> a margin, which narrows the sections inside
+// the form compared to "Help & support", rendered outside it.
+#bd-settings-form {
+  margin: 0;
+}
 
-  // 35 thumbnails outgrow the shared 3000px cap of an open section on a narrow
-  // screen: the last cards would spill over the next section. Override offered
-  // by the shared section for bulky content.
-  [data-section-id="bd-colour"] {
-    --jm-section-body-max-height: none;
-  }
+// 35 thumbnails outgrow the shared 3000px cap of an open section on a narrow
+// screen: the last cards would spill over the next section. Override offered
+// by the shared section for bulky content.
+[data-section-id="bd-colour"] {
+  --jm-section-body-max-height: none;
+}
 
-  .bd-code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.9em;
-    tab-size: 2;
-    white-space: pre;
-    overflow-wrap: normal;
-  }
+.bd-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  tab-size: 2;
+  white-space: pre;
+  overflow-wrap: normal;
+}
 
-  // Custom CSS editor (#21). The wrapper comes from the shared code editor; the
-  // chrome follows the --jm-* tokens, so light and dark come for free. Syntax
-  // colours are a small dedicated palette, outside the design system.
-  .cm-s-bd-jm.CodeMirror {
-    height: 100%;
-    background: var(--jm-surface);
-    color: var(--jm-fg);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.9em;
-  }
+// Custom CSS editor (#21). The wrapper comes from the shared code editor; the
+// chrome follows the --jm-* tokens, so light and dark come for free. Syntax
+// colours are a small dedicated palette, outside the design system.
+.cm-s-bd-jm.CodeMirror {
+  height: 100%;
+  background: var(--jm-surface);
+  color: var(--jm-fg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
 
-  .cm-s-bd-jm .CodeMirror-gutters {
-    background: var(--jm-surface-alt);
-    border-right: 1px solid var(--jm-border);
-  }
+.cm-s-bd-jm .CodeMirror-gutters {
+  background: var(--jm-surface-alt);
+  border-right: 1px solid var(--jm-border);
+}
 
-  .cm-s-bd-jm .CodeMirror-linenumber,
-  .cm-s-bd-jm .cm-comment {
-    color: var(--jm-muted);
-  }
+.cm-s-bd-jm .CodeMirror-linenumber,
+.cm-s-bd-jm .cm-comment {
+  color: var(--jm-muted);
+}
 
-  .cm-s-bd-jm .cm-comment {
-    font-style: italic;
-  }
+.cm-s-bd-jm .cm-comment {
+  font-style: italic;
+}
 
-  .cm-s-bd-jm .CodeMirror-cursor {
-    border-left: 1px solid var(--jm-fg);
-  }
+.cm-s-bd-jm .CodeMirror-cursor {
+  border-left: 1px solid var(--jm-fg);
+}
 
+.cm-s-bd-jm .CodeMirror-selected {
+  background: rgba(52, 152, 219, 0.25);
+}
+
+.cm-s-bd-jm .cm-property {
+  color: #2980b9;
+}
+
+.cm-s-bd-jm .cm-atom,
+.cm-s-bd-jm .cm-keyword {
+  color: #8e44ad;
+}
+
+.cm-s-bd-jm .cm-string {
+  color: #27ae60;
+}
+
+.cm-s-bd-jm .cm-number {
+  color: #d35400;
+}
+
+.cm-s-bd-jm .cm-tag,
+.cm-s-bd-jm .cm-qualifier,
+.cm-s-bd-jm .cm-variable-2 {
+  color: #c0392b;
+}
+
+.jm-plugin-admin[data-theme="dark"] {
   .cm-s-bd-jm .CodeMirror-selected {
-    background: rgba(52, 152, 219, 0.25);
+    background: rgba(93, 173, 226, 0.25);
   }
 
   .cm-s-bd-jm .cm-property {
-    color: #2980b9;
+    color: #5dade2;
   }
 
   .cm-s-bd-jm .cm-atom,
   .cm-s-bd-jm .cm-keyword {
-    color: #8e44ad;
+    color: #bb8fce;
   }
 
   .cm-s-bd-jm .cm-string {
-    color: #27ae60;
+    color: #58d68d;
   }
 
   .cm-s-bd-jm .cm-number {
-    color: #d35400;
+    color: #f0966e;
   }
 
   .cm-s-bd-jm .cm-tag,
   .cm-s-bd-jm .cm-qualifier,
   .cm-s-bd-jm .cm-variable-2 {
-    color: #c0392b;
+    color: #ec7063;
+  }
+}
+
+.bd-unit {
+  margin-left: var(--jm-gap-sm, 8px);
+  color: var(--jm-muted);
+}
+
+// Legal notice of the About page (#75): read-only view of the stored HTML, which
+// opens the shared rich editor. The textarea, the view and its button swap through
+// the hidden attribute (bd-admin.js): it must win over any display rule.
+#bd-f-about_notice[hidden],
+.bd-notice-view[hidden],
+.bd-notice-actions[hidden] {
+  display: none;
+}
+
+.bd-notice-view {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  max-height: 320px;
+  overflow: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--jm-border);
+  border-radius: var(--jm-radius);
+  color: var(--jm-fg);
+  background: var(--jm-surface-raised);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+
+  // The content comes from the editor: reading margins for its blocks. Lists and the last
+  // child sit under the shell frontier, below.
+  p,
+  blockquote,
+  table {
+    margin: 0 0 0.6em;
   }
 
-  &[data-theme="dark"] {
-    .cm-s-bd-jm .CodeMirror-selected {
-      background: rgba(93, 173, 226, 0.25);
-    }
-
-    .cm-s-bd-jm .cm-property {
-      color: #5dade2;
-    }
-
-    .cm-s-bd-jm .cm-atom,
-    .cm-s-bd-jm .cm-keyword {
-      color: #bb8fce;
-    }
-
-    .cm-s-bd-jm .cm-string {
-      color: #58d68d;
-    }
-
-    .cm-s-bd-jm .cm-number {
-      color: #f0966e;
-    }
-
-    .cm-s-bd-jm .cm-tag,
-    .cm-s-bd-jm .cm-qualifier,
-    .cm-s-bd-jm .cm-variable-2 {
-      color: #ec7063;
-    }
+  img {
+    max-width: 100%;
+    height: auto;
   }
 
-  .bd-unit {
-    margin-left: var(--jm-gap-sm, 8px);
+  &.is-empty {
     color: var(--jm-muted);
+    font-style: italic;
+  }
+}
+
+// Under the frontier to beat the shared list reset (.jm-plugin-admin ul, ol) without relying
+// on the order of the sheets. The last child follows, so that it still beats the lists.
+.jm-plugin-admin .bd-notice-view {
+  ul,
+  ol {
+    margin: 0 0 0.6em;
+    padding-left: 1.4em;
   }
 
-  // Legal notice of the About page (#75): read-only view of the stored HTML, which
-  // opens the shared rich editor. The textarea, the view and its button swap through
-  // the hidden attribute (bd-admin.js): it must win over any display rule.
-  #bd-f-about_notice[hidden],
-  .bd-notice-view[hidden],
-  .bd-notice-actions[hidden] {
-    display: none;
+  > :last-child {
+    margin-bottom: 0;
   }
+}
 
-  .bd-notice-view {
-    box-sizing: border-box;
-    width: 100%;
-    min-height: 56px;
-    max-height: 320px;
-    overflow: auto;
-    padding: 10px 12px;
-    border: 1px solid var(--jm-border);
-    border-radius: var(--jm-radius);
-    color: var(--jm-fg);
-    background: var(--jm-surface-raised);
-    cursor: pointer;
-    overflow-wrap: anywhere;
+.bd-notice-actions {
+  margin-top: var(--jm-gap-sm, 8px);
+}
 
-    // The content comes from the editor: reading margins for its blocks.
-    p,
-    ul,
-    ol,
-    blockquote,
-    table {
-      margin: 0 0 0.6em;
-    }
-
-    ul,
-    ol {
-      padding-left: 1.4em;
-    }
-
-    > :last-child {
-      margin-bottom: 0;
-    }
-
-    img {
-      max-width: 100%;
-      height: auto;
-    }
-
-    &.is-empty {
-      color: var(--jm-muted);
-      font-style: italic;
-    }
-  }
-
-  .bd-notice-actions {
-    margin-top: var(--jm-gap-sm, 8px);
-  }
-
-  .bd-shell-missing {
-    padding: var(--jm-gap-md, 12px);
-  }
+.bd-shell-missing {
+  padding: var(--jm-gap-md, 12px);
 }

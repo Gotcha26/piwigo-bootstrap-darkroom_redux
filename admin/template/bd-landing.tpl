@@ -14,7 +14,7 @@
 window.BDAdmin = {
   pwgToken: '{$PWG_TOKEN|escape:'javascript'}',
   saveUrl:  '{$BD_SAVE_URL|escape:'javascript'}',
-  {* Id of the root wrapper: the script and the stylesheet hang on it, never a literal. *}
+  {* Id of the root wrapper: the script hangs on it, never a literal. *}
   wrapperId: '{$BD_WRAPPER_ID|escape:'javascript'}',
   {* Already JSON from json_encode() (tags, ampersands and quotes escaped). *}
   strings:  {$BD_STRINGS_JSON}
