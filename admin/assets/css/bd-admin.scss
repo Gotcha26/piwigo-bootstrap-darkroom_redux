@@ -2,8 +2,7 @@
 // bd-admin.scss: Bootstrap Darkroom delta on top of the shared design system.
 // No `@use 'common'` here: it ships in bd-common.css, loaded BEFORE this file by
 // jm_css_bundle(). No rule on .jm-* classes either: the panel consumes them as is,
-// save for the identity icon modifier below and one override in debt (the
-// initial height of the Custom CSS editor).
+// save for the identity icon modifier below.
 //
 // Identity icon (header and credits modal, PLUGIN-ICON doctrine): crescent moon from
 // the toolkit's piwigo-logo catalogue, slug 'bd' set by admin/descriptor.php. A theme
@@ -143,13 +142,7 @@
 
 // Legal notice of the About page (#75): read-only view of the stored HTML, which
 // opens the shared rich editor. The textarea, the view and its button swap through
-// the hidden attribute (bd-admin.js): it must win over any display rule.
-#bd-f-about_notice[hidden],
-.bd-notice-view[hidden],
-.bd-notice-actions[hidden] {
-  display: none;
-}
-
+// the hidden attribute (bd-admin.js), honoured by the shared reset.
 .bd-notice-view {
   box-sizing: border-box;
   width: 100%;
@@ -190,6 +183,7 @@
   ol {
     margin: 0 0 0.6em;
     padding-left: 1.4em;
+    list-style: revert;
   }
 
   > :last-child {
