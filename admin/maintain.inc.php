@@ -85,37 +85,12 @@ class bootstrap_darkroom_maintain extends ThemeMaintain {
    */
   private function removeDataDir() {
     require_once $this->inc() . '/config.php';
-    $dir = rtrim(\BootstrapDarkroom\Config::dataDir(), '/\\');
-    if (is_link($dir)) {
-      @unlink($dir) || @rmdir($dir);
+    $dir = \BootstrapDarkroom\Config::dataDir();
+    if (!jm_boot_require_one('jm-data-dir.php', $this->inc()) || !function_exists('jm_tree_remove')) {
+      error_log('bootstrap_darkroom: jm-data-dir.php unavailable, data folder kept: ' . $dir);
       return;
     }
-    if (is_dir($dir)) {
-      $this->removeTree($dir);
-    }
-  }
-
-  /** Recursive removal without following links. */
-  private function removeTree($dir) {
-    $names = @scandir($dir);
-    if ($names === false) {
-      return;
-    }
-    foreach ($names as $name) {
-      if ($name === '.' || $name === '..') {
-        continue;
-      }
-      $path = $dir . '/' . $name;
-      if (is_link($path)) {
-        // Windows: a link to a folder is removed by rmdir(), not unlink().
-        @unlink($path) || @rmdir($path);
-      } elseif (is_dir($path)) {
-        $this->removeTree($path);
-      } else {
-        @unlink($path);
-      }
-    }
-    @rmdir($dir);
+    jm_tree_remove($dir);
   }
 
   /**
