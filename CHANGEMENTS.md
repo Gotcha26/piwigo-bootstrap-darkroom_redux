@@ -8,7 +8,12 @@ Cette version met Bootstrap Darkroom (redux) en conformité avec les règles de 
 
 ### Modifié
 
-- Le thème annonce toujours les nouvelles versions, mais ne les installe plus lui-même : l'annonce renvoie vers la page des mises à jour de Piwigo, ou vers la fiche du produit.
+- Les nouvelles versions sont annoncées et installées par le seul gestionnaire d'extensions de Piwigo.
+- Les bibliothèques et les polices dont le thème a besoin (éditeur riche et éditeur de CSS du panneau) sont livrées avec lui : il ne les télécharge plus depuis le site de l'éditeur et ne les charge plus depuis jsDelivr. L'archive est un peu plus lourde.
+
+### Corrigé
+
+- Page photo : le pied de page ne se retrouve plus imbriqué dans le bloc d'informations, avec Disqus ou quand le visiteur ne peut pas commenter.
 
 ## [1.0.0]
 

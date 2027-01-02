@@ -8,7 +8,12 @@ This release brings Bootstrap Darkroom (redux) into compliance with the publicat
 
 ### Changed
 
-- The theme still announces new versions but no longer installs them itself: the notice links to Piwigo's updates page, or to the product page.
+- New versions are announced and installed by Piwigo's extension manager only.
+- The libraries and fonts the theme needs (the panel's rich editor and CSS editor) ship with it: it no longer downloads them from the publisher's site nor loads them from jsDelivr. The archive is slightly larger.
+
+### Fixed
+
+- Photo page: the page footer is no longer nested inside the information block, with Disqus or when the visitor cannot comment.
 
 ## [1.0.0]
 
