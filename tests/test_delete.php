@@ -13,7 +13,7 @@
  * Never touched: any other row, any other folder of local/.
  *
  * METHOD: a sandbox copy of the theme's maintain.inc.php and include/ receives the hub's REAL
- * jm-config-purge.php (as the build injects it); the core is doubled at its boundary only (the
+ * jm-config-purge.php and jm-data-dir.php (as the build injects them); the core is doubled at its boundary only (the
  * config table as an array, ThemeMaintain). A real folder tree stands in for the gallery's local/.
  *
  * Run: php tests/test_delete.php (needs the workspace hub ../.local).
@@ -63,6 +63,7 @@ foreach (glob($root . '/include/*.php') as $file) {
   copy($file, $box . '/include/' . basename($file));
 }
 copy($hub . '/include/jm-config-purge.php', $box . '/include/jm-config-purge.php');
+copy($hub . '/include/jm-data-dir.php', $box . '/include/jm-data-dir.php');
 
 // The gallery: its local/ folder, with the theme's data folder and its neighbours.
 define('PHPWG_ROOT_PATH', $tmp . '/gallery/');
@@ -81,7 +82,15 @@ file_put_contents($local . 'config/database.inc.php', '<?php');
 $outside = $tmp . '/outside';
 mkdir($outside, 0777, true);
 file_put_contents($outside . '/precious.txt', 'keep');
-$linked = @symlink($outside, $local . 'bootstrap_darkroom/sub/link');
+// On Windows a junction needs no privilege, and PHP 7.4 does not see it as a link (hub #2393).
+if (DIRECTORY_SEPARATOR === '\\') {
+  exec('cmd /c mklink /J ' . escapeshellarg(str_replace('/', '\\', $local . 'bootstrap_darkroom/sub/link'))
+    . ' ' . escapeshellarg(str_replace('/', '\\', $outside)) . ' 2>&1');
+  clearstatcache();
+  $linked = is_file($local . 'bootstrap_darkroom/sub/link/precious.txt');
+} else {
+  $linked = @symlink($outside, $local . 'bootstrap_darkroom/sub/link');
+}
 
 // The core's boundary: ThemeMaintain, and the config table.
 class ThemeMaintain {
